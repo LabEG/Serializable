@@ -1,4 +1,4 @@
-import type {AcceptedTypes} from "./../models/AcceptedType.js";
+import type { AcceptedTypes } from "./../models/AcceptedType.js";
 
 /**
  * Decorator to specify the accepted types for a JSON property.

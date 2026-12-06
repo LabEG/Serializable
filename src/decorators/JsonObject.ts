@@ -1,4 +1,4 @@
-import type {SerializationSettings} from "../models/SerializationSettings.js";
+import type { SerializationSettings } from "../models/SerializationSettings.js";
 
 /**
  * Decorator to mark a class as serializable to JSON.

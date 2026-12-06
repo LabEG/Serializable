@@ -1,15 +1,15 @@
 /* eslint-disable max-statements */
 
-import("reflect-metadata"); // Polyfill
-import {assert} from "chai";
-import {describe, it} from "node:test";
-import type {Friend as IFriend} from "./models/User.js";
+void import("reflect-metadata"); // Polyfill
+import { describe, it } from "node:test";
+import type { Friend as IFriend } from "./models/User.js";
+import { assert } from "chai";
 
 
 describe("FormData convertation", () => {
     it("class can be converted to FormData", async () => {
-        const {User} = await import("./models/User.js");
-        const json = await import("./jsons/json-generator.json", {with: {type: "json"}});
+        const { User } = await import("./models/User.js");
+        const json = await import("./jsons/json-generator.json", { with: { type: "json" } });
 
         const [object] = Reflect.get(json, "default");
 

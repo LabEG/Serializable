@@ -1,8 +1,8 @@
-import {Serializable} from "../classes/Serializable.js";
-import {AcceptedTypes} from "../models/AcceptedType.js";
-import {SerializationSettings} from "../models/SerializationSettings.js";
-import {fromJSON} from "./FromJSON.js";
-import {onWrongType} from "./OnWrongType.js";
+import type { AcceptedTypes } from "../models/AcceptedType.js";
+import { Serializable } from "../classes/Serializable.js";
+import type { SerializationSettings } from "../models/SerializationSettings.js";
+import { fromJSON } from "./FromJSON.js";
+import { onWrongType } from "./OnWrongType.js";
 
 /**
  * Deserializes a single property value from JSON data based on accepted type definitions.
@@ -39,14 +39,13 @@ import {onWrongType} from "./OnWrongType.js";
  * // Returns the string "30" since String is checked first
  * ```
  */
-// eslint-disable-next-line max-lines-per-function, max-statements
 export const deserializeProperty = (
     obj: object,
     prop: string,
     acceptedTypes: AcceptedTypes[],
     jsonValue: unknown,
     settings?: Partial<SerializationSettings>
-// eslint-disable-next-line max-params, complexity
+// eslint-disable-next-line complexity, max-lines-per-function, @typescript-eslint/max-params, max-statements
 ): unknown => {
     for (const acceptedType of acceptedTypes) { // Type Symbol is not a property
         if (// Null
@@ -134,12 +133,14 @@ export const deserializeProperty = (
             typeof jsonValue === "object" && !Array.isArray(jsonValue)
         ) {
             if (acceptedType.prototype instanceof Serializable) {
+                // eslint-disable-next-line @typescript-eslint/naming-convention
                 const TypeConstructor = acceptedType as new () => Serializable;
 
                 return new TypeConstructor().fromJSON(jsonValue, settings);
             }
 
             // Class without Serializable base class
+            // eslint-disable-next-line @typescript-eslint/naming-convention
             const TypeConstructor = acceptedType as new () => object;
 
             return fromJSON(new TypeConstructor(), jsonValue, settings);

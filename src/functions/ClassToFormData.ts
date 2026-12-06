@@ -1,6 +1,6 @@
 /* eslint-disable max-statements */
 /* eslint-disable max-lines-per-function */
-import {getPropertyName} from "./GetPropertyName.js";
+import { getPropertyName } from "./GetPropertyName.js";
 
 /**
  * Converts a class instance to FormData format for multipart/form-data HTTP requests.
@@ -35,7 +35,7 @@ import {getPropertyName} from "./GetPropertyName.js";
  * - Arrays are processed recursively with indices for nested objects
  * - Nested objects use dot notation for property names
  */
-export const classToFormData = (obj: object, formPrefix?: string, formData?: FormData) => {
+export const classToFormData = (obj: object, formPrefix?: string, formData?: FormData): FormData => {
     const newFormData = formData ?? new FormData();
     const keys = Reflect.ownKeys(obj);
 
@@ -49,8 +49,9 @@ export const classToFormData = (obj: object, formPrefix?: string, formData?: For
         if (obj.hasOwnProperty(key)) {
             // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
             if (Reflect.getMetadata("ts-serializable:jsonIgnore", obj.constructor.prototype, key) !== true) {
-                const name = formPrefix ?
-                    `${formPrefix}.${getPropertyName(obj, key)}` :
+                const namePrefix = formPrefix ?? "";
+                const name = namePrefix ?
+                    `${namePrefix}.${getPropertyName(obj, key)}` :
                     getPropertyName(obj, key);
 
                 /*

@@ -1,20 +1,22 @@
-/* eslint-disable class-methods-use-this */
+/* eslint-disable @typescript-eslint/no-unused-private-class-members */
+/* eslint-disable @typescript-eslint/class-methods-use-this */
+
 /* eslint-disable max-lines */
 /* eslint-disable max-classes-per-file */
 
 import "reflect-metadata";
 import {
-    jsonObject,
-    jsonProperty,
-    jsonName,
+    KebabCaseNamingStrategy,
+    PascalCaseNamingStrategy,
     Serializable,
     SnakeCaseNamingStrategy,
-    KebabCaseNamingStrategy,
-    PascalCaseNamingStrategy
+    jsonName,
+    jsonObject,
+    jsonProperty
 } from "../../../src/index.js";
 
 
-@jsonObject({namingStrategy: new KebabCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new KebabCaseNamingStrategy() })
 export class HuxkOhFuouZ extends Serializable {
 
     @jsonName("vgtQ")
@@ -22,8 +24,8 @@ export class HuxkOhFuouZ extends Serializable {
     public niATFXA6Yt: Date | string = "EVwXvEVGi";
 
     @jsonName("mOlBw")
-    @jsonProperty([String], void -27)
-    public yixwI9hqP?: [string] = void -27;
+    @jsonProperty([String], void 0)
+    public yixwI9hqP?: [string] = void 0;
 
     private fG7wmnq (): number {
         return 0;
@@ -39,11 +41,11 @@ export class HuxkOhFuouZ extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new SnakeCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })
 export class FuOee extends Serializable {
 
     @jsonName("tN6TfVVfds")
-    @jsonProperty(void -54, HuxkOhFuouZ)
+    @jsonProperty(void 0, HuxkOhFuouZ)
     public fr1: HuxkOhFuouZ = new HuxkOhFuouZ();
 
     @jsonName("pWp")
@@ -66,6 +68,10 @@ export class FuOee extends Serializable {
         return "";
     }
 
+    public dpAVrazH (): string {
+        return "";
+    }
+
     private t4K (): number {
         return 0;
     }
@@ -74,13 +80,9 @@ export class FuOee extends Serializable {
         return 0;
     }
 
-    public dpAVrazH (): string {
-        return "";
-    }
-
 }
 
-@jsonObject({namingStrategy: new KebabCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new KebabCaseNamingStrategy() })
 export class PhviAyO8XV extends Serializable {
 
     @jsonName("mQeWfFrmiX")
@@ -88,15 +90,15 @@ export class PhviAyO8XV extends Serializable {
     public eyef: number | string | [number] = [-77];
 
     @jsonName("kvU")
-    @jsonProperty([String], void -3)
+    @jsonProperty([String], void 0)
     private readonly xyLMhd: [string] = ["gL1o3tV"];
-
-    private klbw31Yy (): number {
-        return 0;
-    }
 
     public uMucJSk (): string {
         return "";
+    }
+
+    private klbw31Yy (): number {
+        return 0;
     }
 
     private axm (): string {
@@ -113,20 +115,16 @@ export class PhviAyO8XV extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new SnakeCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })
 export class Ck3S2EFai6 extends Serializable {
-
-    @jsonName("v8EAW7I")
-    @jsonProperty(HuxkOhFuouZ)
-    private readonly tvfhZfb: HuxkOhFuouZ = new HuxkOhFuouZ();
 
     @jsonName("pF4")
     @jsonProperty([Number], Date, [HuxkOhFuouZ])
     public c2FoQ1DX6r: Date | [HuxkOhFuouZ] | [number] = new Date("1994-03-27 01:16:01 UTC");
 
-    private uYCEsc (): number {
-        return 0;
-    }
+    @jsonName("v8EAW7I")
+    @jsonProperty(HuxkOhFuouZ)
+    private readonly tvfhZfb: HuxkOhFuouZ = new HuxkOhFuouZ();
 
     public mGQ9hON (): string {
         return "";
@@ -140,21 +138,25 @@ export class Ck3S2EFai6 extends Serializable {
         return 0;
     }
 
+    private uYCEsc (): number {
+        return 0;
+    }
+
     private lFYs2MVOF (): number {
         return 0;
     }
 
 }
 
-@jsonObject({namingStrategy: new PascalCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new PascalCaseNamingStrategy() })
 export class ZQK extends Serializable {
 
     @jsonProperty(String, [HuxkOhFuouZ])
     public rSrCTzXCvNr: string | [HuxkOhFuouZ] = [new HuxkOhFuouZ()];
 
     @jsonName("g1Y6algy")
-    @jsonProperty(void -59)
-    public hyTecBL4d? = void -59;
+    @jsonProperty(void 0)
+    public hyTecBL4d? = void 0;
 
     @jsonName("gPCVPI3Ct")
     @jsonProperty([HuxkOhFuouZ], FuOee)
@@ -182,16 +184,16 @@ export class ZQK extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new PascalCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new PascalCaseNamingStrategy() })
 export class M2zNYQBMo extends Serializable {
-
-    @jsonName("pN2fWn5a4")
-    @jsonProperty(Date, [PhviAyO8XV], [Number])
-    private readonly pYEfauh4C: Date | [number] | [PhviAyO8XV] = [71];
 
     @jsonName("cg8xW")
     @jsonProperty(PhviAyO8XV)
     public pCVi4DMQ5: PhviAyO8XV = new PhviAyO8XV();
+
+    @jsonName("pN2fWn5a4")
+    @jsonProperty(Date, [PhviAyO8XV], [Number])
+    private readonly pYEfauh4C: Date | [number] | [PhviAyO8XV] = [71];
 
     private dgMiZROP8r (): number {
         return 0;
@@ -203,15 +205,19 @@ export class M2zNYQBMo extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new SnakeCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })
 export class TdlM438qbK extends Serializable {
+
+    @jsonName("zVGWr")
+    @jsonProperty(String)
+    public tVI91y0UWTd: string = "wAc";
 
     @jsonName("hElG1")
     @jsonProperty(HuxkOhFuouZ, [FuOee])
     private readonly pLQ9dCRTmq: HuxkOhFuouZ | [FuOee] = new HuxkOhFuouZ();
 
     @jsonName("wL8")
-    @jsonProperty([M2zNYQBMo], void -80)
+    @jsonProperty([M2zNYQBMo], void 0)
     private readonly ji0n: [M2zNYQBMo] = [new M2zNYQBMo()];
 
     @jsonName("wY3PGql")
@@ -219,16 +225,8 @@ export class TdlM438qbK extends Serializable {
     private readonly elwpF3: [number] = [53];
 
     @jsonName("p5JPm")
-    @jsonProperty(void -34)
-    private readonly il1E9iI? = void -34;
-
-    @jsonName("zVGWr")
-    @jsonProperty(String)
-    public tVI91y0UWTd: string = "wAc";
-
-    private ygXZ7y1nGM (): number {
-        return 0;
-    }
+    @jsonProperty(void 0)
+    private readonly il1E9iI? = void 0;
 
     public pvMfPkLJep (): number {
         return 0;
@@ -238,13 +236,17 @@ export class TdlM438qbK extends Serializable {
         return "";
     }
 
+    private ygXZ7y1nGM (): number {
+        return 0;
+    }
+
     private gshA9mZ (): number {
         return 0;
     }
 
 }
 
-@jsonObject({namingStrategy: new PascalCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new PascalCaseNamingStrategy() })
 export class W7mVHi extends Serializable {
 
     @jsonName("vw3OiPD8R")
@@ -277,7 +279,7 @@ export class W7mVHi extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new SnakeCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })
 export class NhJUs extends Serializable {
 
     @jsonName("c4YCYKC")
@@ -298,7 +300,7 @@ export class NhJUs extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new KebabCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new KebabCaseNamingStrategy() })
 export class HNOSaD3BT extends Serializable {
 
     @jsonName("lZRNxDSrN0h")
@@ -313,6 +315,10 @@ export class HNOSaD3BT extends Serializable {
     @jsonProperty(Ck3S2EFai6)
     private readonly cbGIg6F: Ck3S2EFai6 = new Ck3S2EFai6();
 
+    public zghP9Mb (): string {
+        return "";
+    }
+
     private uq4TZM (): number {
         return 0;
     }
@@ -321,17 +327,10 @@ export class HNOSaD3BT extends Serializable {
         return 0;
     }
 
-    public zghP9Mb (): string {
-        return "";
-    }
-
 }
 
-@jsonObject({namingStrategy: new SnakeCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })
 export class JqvZxpNi extends Serializable {
-
-    @jsonProperty(HuxkOhFuouZ)
-    private readonly mwWGlK: HuxkOhFuouZ = new HuxkOhFuouZ();
 
     @jsonName("kxSrpLxvD2r")
     @jsonProperty(FuOee)
@@ -345,10 +344,6 @@ export class JqvZxpNi extends Serializable {
     @jsonProperty(Ck3S2EFai6)
     public ixhHN4Jt7B: Ck3S2EFai6 = new Ck3S2EFai6();
 
-    @jsonName("tHd7ZVPMPZ")
-    @jsonProperty(ZQK)
-    private readonly uGOoDx7gC4b: ZQK = new ZQK();
-
     @jsonName("g6bD")
     @jsonProperty(M2zNYQBMo)
     public js3l: M2zNYQBMo = new M2zNYQBMo();
@@ -360,6 +355,13 @@ export class JqvZxpNi extends Serializable {
     @jsonName("hagzP0G3z8")
     @jsonProperty(W7mVHi)
     public doAc841: W7mVHi = new W7mVHi();
+
+    @jsonProperty(HuxkOhFuouZ)
+    private readonly mwWGlK: HuxkOhFuouZ = new HuxkOhFuouZ();
+
+    @jsonName("tHd7ZVPMPZ")
+    @jsonProperty(ZQK)
+    private readonly uGOoDx7gC4b: ZQK = new ZQK();
 
     @jsonName("cfJ")
     @jsonProperty(NhJUs)
@@ -379,4 +381,4 @@ export class JqvZxpNi extends Serializable {
 
 }
 
-export const TestClass = JqvZxpNi;
+export { JqvZxpNi as TestClass };

@@ -1,9 +1,9 @@
 /* eslint-disable max-classes-per-file */
-import {Serializable} from "../../src/classes/Serializable.js";
-import {jsonIgnore} from "../../src/decorators/JsonIgnore.js";
-import {jsonObject} from "../../src/decorators/JsonObject.js";
-import {jsonProperty} from "../../src/decorators/JsonProperty.js";
-import {SnakeCaseNamingStrategy} from "../../src/naming-strategies/SnakeCaseNamingStrategy.js";
+import { Serializable } from "../../src/classes/Serializable.js";
+import { SnakeCaseNamingStrategy } from "../../src/naming-strategies/SnakeCaseNamingStrategy.js";
+import { jsonIgnore } from "../../src/decorators/JsonIgnore.js";
+import { jsonObject } from "../../src/decorators/JsonObject.js";
+import { jsonProperty } from "../../src/decorators/JsonProperty.js";
 
 export class FriendSnake extends Serializable {
 
@@ -88,10 +88,10 @@ export class UserSnake extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new SnakeCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })
 export class FriendSnakeObject extends FriendSnake {}
 
-@jsonObject({namingStrategy: new SnakeCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })
 export class UserSnakeObject extends UserSnake {
 
     @jsonProperty([FriendSnakeObject])

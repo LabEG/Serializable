@@ -1,6 +1,6 @@
-/* eslint-disable class-methods-use-this */
+/* eslint-disable @typescript-eslint/class-methods-use-this */
 
-import type {INamingStrategy} from "./INamingStrategy.js";
+import type { INamingStrategy } from "./INamingStrategy.js";
 
 /**
  * Naming strategy for converting property names to kebab case.

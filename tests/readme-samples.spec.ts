@@ -1,23 +1,25 @@
 /* eslint-disable camelcase */
-import("reflect-metadata"); // Polyfill
-import {assert} from "chai";
-import {describe, it} from "node:test";
-import {jsonObject} from "../src/decorators/JsonObject.js";
-import {SnakeCaseNamingStrategy} from "../src/naming-strategies/SnakeCaseNamingStrategy.js";
-import {Serializable} from "../src/classes/Serializable.js";
-import {jsonProperty} from "../src/decorators/JsonProperty.js";
-import {jsonName} from "../src/decorators/JsonName.js";
+void import("reflect-metadata"); // Polyfill
+import { describe, it } from "node:test";
+import { Serializable } from "../src/classes/Serializable.js";
+import { SnakeCaseNamingStrategy } from "../src/naming-strategies/SnakeCaseNamingStrategy.js";
+import { assert } from "chai";
+import { jsonName } from "../src/decorators/JsonName.js";
+import { jsonObject } from "../src/decorators/JsonObject.js";
+import { jsonProperty } from "../src/decorators/JsonProperty.js";
 
 describe("Readme samples", () => {
     it("naming strategies sample", () => {
         const json = {
+            /* eslint-disable @typescript-eslint/naming-convention */
             first_name: "Jack",
             last_name: "Sparrow",
             date_of_birth: "1690-05-05T21:29:43.000Z",
             "very::strange::json:name": "I love jewelry"
+            /* eslint-enable @typescript-eslint/naming-convention */
         };
 
-        @jsonObject({namingStrategy: new SnakeCaseNamingStrategy()})
+        @jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })
         class User extends Serializable {
 
             @jsonProperty(String, null)

@@ -3,12 +3,12 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable no-prototype-builtins */
 /* eslint-disable @typescript-eslint/no-unnecessary-condition */
-import {Serializable} from "../classes/Serializable.js";
-import {AcceptedTypes} from "../models/AcceptedType.js";
-import {SerializationSettings} from "../models/SerializationSettings.js";
-import {deserializeProperty} from "./DeserializeProperty.js";
-import {getPropertyName} from "./GetPropertyName.js";
-import {onWrongType} from "./OnWrongType.js";
+import type { AcceptedTypes } from "../models/AcceptedType.js";
+import { Serializable } from "../classes/Serializable.js";
+import type { SerializationSettings } from "../models/SerializationSettings.js";
+import { deserializeProperty } from "./DeserializeProperty.js";
+import { getPropertyName } from "./GetPropertyName.js";
+import { onWrongType } from "./OnWrongType.js";
 
 /**
  * Deserializes JSON data into an existing object instance, populating its properties.
@@ -63,14 +63,15 @@ import {onWrongType} from "./OnWrongType.js";
  * fromJSON(product, { title: "Laptop" });
  * ```
  */
-// eslint-disable-next-line max-statements, max-lines-per-function
 export const fromJSON = <T extends (Serializable | object)>(
     obj: T | (new () => T),
     json: object,
     settings?: Partial<SerializationSettings>
+// eslint-disable-next-line max-lines-per-function, max-statements
 ): T => {
     const unknownJson: unknown = json;
     if (typeof obj === "function") {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
         const ClassConstructor = obj as new () => T;
         // eslint-disable-next-line no-param-reassign
         obj = new ClassConstructor();

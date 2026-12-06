@@ -1,13 +1,13 @@
 
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 
-import {deserializeProperty} from "../functions/DeserializeProperty.js";
-import type {AcceptedTypes} from "../models/AcceptedType.js";
-import {SerializationSettings} from "../models/SerializationSettings.js";
-import {classToFormData} from "../functions/ClassToFormData.js";
-import {getPropertyName} from "../functions/GetPropertyName.js";
-import {fromJSON} from "../functions/FromJSON.js";
-import {toJSON} from "../functions/ToJSON.js";
+import type { AcceptedTypes } from "../models/AcceptedType.js";
+import { SerializationSettings } from "../models/SerializationSettings.js";
+import { classToFormData } from "../functions/ClassToFormData.js";
+import { deserializeProperty } from "../functions/DeserializeProperty.js";
+import { fromJSON } from "../functions/FromJSON.js";
+import { getPropertyName } from "../functions/GetPropertyName.js";
+import { toJSON } from "../functions/ToJSON.js";
 
 /**
  * Base class that provides serialization and deserialization functionality for converting
@@ -57,7 +57,7 @@ export class Serializable {
      * const user = User.fromJSON({ name: "John", age: 30 });
      * ```
      */
-    public static fromJSON<T extends Serializable>(
+    public static fromJSON<T extends Serializable> (
         this: new () => T,
         json: object,
         settings?: Partial<SerializationSettings>
@@ -81,7 +81,7 @@ export class Serializable {
      * const user = User.fromString('{"name":"John","age":30}');
      * ```
      */
-    public static fromString<T extends Serializable>(
+    public static fromString<T extends Serializable> (
         this: new () => T,
         str: string,
         settings?: Partial<SerializationSettings>
@@ -224,7 +224,7 @@ export class Serializable {
      * @returns {unknown} The deserialized value matching one of the accepted types
      * @memberof Serializable
      */
-    // eslint-disable-next-line max-params
+    // eslint-disable-next-line @typescript-eslint/max-params
     public deserializeProperty (
         prop: string,
         acceptedTypes: AcceptedTypes[],

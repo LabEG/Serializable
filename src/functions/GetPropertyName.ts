@@ -1,7 +1,7 @@
 /* eslint-disable max-statements */
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
-import {Serializable} from "../classes/Serializable.js";
-import {SerializationSettings} from "../models/SerializationSettings.js";
+import { Serializable } from "../classes/Serializable.js";
+import type { SerializationSettings } from "../models/SerializationSettings.js";
 
 /**
  * Determines the final JSON property name based on decorators, settings, and naming strategies.
@@ -39,7 +39,7 @@ import {SerializationSettings} from "../models/SerializationSettings.js";
  * The @JsonName decorator always takes precedence over any naming strategy.
  * Naming strategies can transform property names to conventions like snake_case, kebab-case, PascalCase, etc.
  */
-export const getPropertyName = (obj: object, property: string, settings?: Partial<SerializationSettings>) => {
+export const getPropertyName = (obj: object, property: string, settings?: Partial<SerializationSettings>): string => {
     if (Reflect.hasMetadata("ts-serializable:jsonName", obj.constructor.prototype, property)) {
         return Reflect.getMetadata("ts-serializable:jsonName", obj.constructor.prototype, property) as string;
     }
@@ -57,7 +57,7 @@ export const getPropertyName = (obj: object, property: string, settings?: Partia
     }
 
     if (Serializable.defaultSettings.namingStrategy) {
-        const {namingStrategy} = Serializable.defaultSettings;
+        const { namingStrategy } = Serializable.defaultSettings;
         return namingStrategy.toJsonName(property);
     }
 

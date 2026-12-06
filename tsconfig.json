@@ -22,11 +22,5 @@
         "./node_modules/reflect-metadata/index.d.ts",
         "./src/**/*",
         "./tests/**/*"
-    ],
-    "ts-node": {
-        "esm": true,
-        "swc": true,
-        "experimentalResolver": true,
-        "experimentalSpecifierResolution": "node"
-    }
+    ]
 }

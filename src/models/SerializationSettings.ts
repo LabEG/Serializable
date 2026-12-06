@@ -1,10 +1,10 @@
-import {LogLevels} from "../enums/LogLevels.js";
-import {DefaultValueHandling} from "../enums/DefaultValueHandling.js";
-import {NullValueHandling} from "../enums/NullValueHandling.js";
-import {ReferenceLoopHandling} from "../enums/ReferenceLoopHandling.js";
-import {MissingMemberHandling} from "../enums/MissingMemberHandling.js";
-import {DateFormatHandling} from "../enums/DateFormatHandling.js";
-import type {INamingStrategy} from "../naming-strategies/INamingStrategy.js";
+import { DateFormatHandling } from "../enums/DateFormatHandling.js";
+import { DefaultValueHandling } from "../enums/DefaultValueHandling.js";
+import type { INamingStrategy } from "../naming-strategies/INamingStrategy.js";
+import { LogLevels } from "../enums/LogLevels.js";
+import { MissingMemberHandling } from "../enums/MissingMemberHandling.js";
+import { NullValueHandling } from "../enums/NullValueHandling.js";
+import { ReferenceLoopHandling } from "../enums/ReferenceLoopHandling.js";
 
 // From newtonsoft https://www.newtonsoft.com/json/help/html/SerializationSettings.htm
 

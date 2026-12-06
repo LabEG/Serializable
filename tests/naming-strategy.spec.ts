@@ -1,20 +1,20 @@
 /* eslint-disable max-statements */
 /* eslint-disable max-lines-per-function */
-import("reflect-metadata"); // Polyfill
-import {assert} from "chai";
-import type {FriendSnake} from "./models/UserSnake.js";
-import {SnakeCaseNamingStrategy} from "../src/naming-strategies/SnakeCaseNamingStrategy.js";
-import {describe, it} from "node:test";
+void import("reflect-metadata"); // Polyfill
+import { describe, it } from "node:test";
+import type { FriendSnake } from "./models/UserSnake.js";
+import { SnakeCaseNamingStrategy } from "../src/naming-strategies/SnakeCaseNamingStrategy.js";
+import { assert } from "chai";
 
 describe("Naming strategies", () => {
     it("deserialize must support snack case naming by fromJson parameters", async () => {
-        const {UserSnake} = await import("./models/UserSnake.js");
-        const json = await import("./jsons/json-generator-snake.json", {with: {type: "json"}});
+        const { UserSnake } = await import("./models/UserSnake.js");
+        const json = await import("./jsons/json-generator-snake.json", { with: { type: "json" } });
         const [object] = Reflect.get(json, "default");
 
         const user = new UserSnake().fromJSON(
             object,
-            {namingStrategy: new SnakeCaseNamingStrategy()}
+            { namingStrategy: new SnakeCaseNamingStrategy() }
         );
 
         assert.isTrue(user instanceof UserSnake);
@@ -45,8 +45,8 @@ describe("Naming strategies", () => {
     });
 
     it("deserialize must support snack case naming by jsonObject decorator", async () => {
-        const {UserSnakeObject} = await import("./models/UserSnake.js");
-        const json = await import("./jsons/json-generator-snake.json", {with: {type: "json"}});
+        const { UserSnakeObject } = await import("./models/UserSnake.js");
+        const json = await import("./jsons/json-generator-snake.json", { with: { type: "json" } });
         const [object] = Reflect.get(json, "default");
 
         const user = new UserSnakeObject().fromJSON(object);
@@ -79,8 +79,8 @@ describe("Naming strategies", () => {
     });
 
     it("serializer must support snack case naming by jsonObject decorator", async () => {
-        const {UserSnakeObject} = await import("./models/UserSnake.js");
-        const json = await import("./jsons/json-generator-snake.json", {with: {type: "json"}});
+        const { UserSnakeObject } = await import("./models/UserSnake.js");
+        const json = await import("./jsons/json-generator-snake.json", { with: { type: "json" } });
         const [object] = Reflect.get(json, "default");
 
         const user = new UserSnakeObject().fromJSON(object);
@@ -117,8 +117,8 @@ describe("Naming strategies", () => {
     });
 
     it("method fromJSON must support snack case naming by jsonName decorator", async () => {
-        const {UserNaming} = await import("./models/UserName.js");
-        const json = await import("./jsons/user-naming.json", {with: {type: "json"}});
+        const { UserNaming } = await import("./models/UserName.js");
+        const json = await import("./jsons/user-naming.json", { with: { type: "json" } });
         const pjson = Reflect.get(json, "default");
 
         const user = new UserNaming().fromJSON(pjson);
@@ -130,8 +130,8 @@ describe("Naming strategies", () => {
     });
 
     it("serializable must support deep copy with naming strategy", async () => {
-        const {UserSnakeObject} = await import("./models/UserSnake.js");
-        const json = await import("./jsons/json-generator-snake.json", {with: {type: "json"}});
+        const { UserSnakeObject } = await import("./models/UserSnake.js");
+        const json = await import("./jsons/json-generator-snake.json", { with: { type: "json" } });
         const [object] = Reflect.get(json, "default");
 
         const user1 = new UserSnakeObject().fromJSON(object);

@@ -1,25 +1,27 @@
-/* eslint-disable class-methods-use-this */
+/* eslint-disable @typescript-eslint/no-unused-private-class-members */
+/* eslint-disable @typescript-eslint/class-methods-use-this */
+
 /* eslint-disable max-lines */
 /* eslint-disable max-classes-per-file */
 
 import "reflect-metadata";
 import {
-    jsonObject,
-    jsonProperty,
-    jsonName,
+    KebabCaseNamingStrategy,
+    PascalCaseNamingStrategy,
     Serializable,
     SnakeCaseNamingStrategy,
-    KebabCaseNamingStrategy,
-    PascalCaseNamingStrategy
+    jsonName,
+    jsonObject,
+    jsonProperty
 } from "../../../src/index.js";
 
 
-@jsonObject({namingStrategy: new SnakeCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })
 export class UEiz extends Serializable {
 
     @jsonName("b2hISMZhBK")
-    @jsonProperty(void 85, Number, void 56)
-    public rVEN1?: number = void 56;
+    @jsonProperty(void 0, Number, void 0)
+    public rVEN1?: number = void 0;
 
     @jsonName("zaKOKK0SqH")
     @jsonProperty([Number], Date)
@@ -39,7 +41,7 @@ export class UEiz extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new SnakeCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })
 export class NXYEH80BnU extends Serializable {
 
     @jsonName("lrn7cySUJ")
@@ -60,23 +62,23 @@ export class NXYEH80BnU extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new PascalCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new PascalCaseNamingStrategy() })
 export class Ypy1h extends Serializable {
-
-    @jsonName("gHxSr0bO")
-    @jsonProperty(String, [Date])
-    private readonly tLMHGx: string | [Date] = [new Date("2099-10-22 17:26:18 UTC")];
 
     @jsonName("wvcHl0vJNc")
     @jsonProperty([Number], [String])
     public trOuyaS: [number] | [string] = ["D"];
 
-    private sbvdTS (): string {
-        return "";
-    }
+    @jsonName("gHxSr0bO")
+    @jsonProperty(String, [Date])
+    private readonly tLMHGx: string | [Date] = [new Date("2099-10-22 17:26:18 UTC")];
 
     public laV (): number {
         return 0;
+    }
+
+    private sbvdTS (): string {
+        return "";
     }
 
     private lDNpW (): string {
@@ -85,7 +87,7 @@ export class Ypy1h extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new PascalCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new PascalCaseNamingStrategy() })
 export class K5plrSn extends Serializable {
 
     @jsonName("bra1EYsU22")
@@ -110,30 +112,30 @@ export class K5plrSn extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new KebabCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new KebabCaseNamingStrategy() })
 export class KZqIC extends Serializable {
-
-    @jsonName("tYMt")
-    @jsonProperty([UEiz], UEiz)
-    private readonly lDg5YfJv: UEiz | [UEiz] = new UEiz();
 
     @jsonName("v9Hgi")
     @jsonProperty(Number, [NXYEH80BnU], UEiz)
     public a93cEV0: UEiz | number | [NXYEH80BnU] = [new NXYEH80BnU()];
 
+    @jsonName("tYMt")
+    @jsonProperty([UEiz], UEiz)
+    private readonly lDg5YfJv: UEiz | [UEiz] = new UEiz();
+
     @jsonName("d7W")
     @jsonProperty(String, UEiz, Date)
     private readonly v1Rf: Date | UEiz | string = new Date("2020-10-26 00:02:01 UTC");
+
+    public hTGL8WE (): string {
+        return "";
+    }
 
     private y2L (): number {
         return 0;
     }
 
     private oiHqx (): string {
-        return "";
-    }
-
-    public hTGL8WE (): string {
         return "";
     }
 
@@ -147,7 +149,7 @@ export class KZqIC extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new KebabCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new KebabCaseNamingStrategy() })
 export class EKNGS extends Serializable {
 
     @jsonName("aGfgVN2ID6")
@@ -158,6 +160,10 @@ export class EKNGS extends Serializable {
     @jsonProperty([Date])
     public dzVK: [Date] = [new Date()];
 
+    @jsonName("uzm")
+    @jsonProperty(UEiz, K5plrSn, Ypy1h)
+    public diItNq1l4DG: K5plrSn | UEiz | Ypy1h = new Ypy1h();
+
     @jsonName("r5b3JQzI")
     @jsonProperty(NXYEH80BnU, UEiz)
     private readonly ssKR: NXYEH80BnU | UEiz = new NXYEH80BnU();
@@ -166,30 +172,26 @@ export class EKNGS extends Serializable {
     @jsonProperty(Date, [UEiz], NXYEH80BnU)
     private readonly u70nof: Date | NXYEH80BnU | [UEiz] = [new UEiz()];
 
-    @jsonName("uzm")
-    @jsonProperty(UEiz, K5plrSn, Ypy1h)
-    public diItNq1l4DG: K5plrSn | UEiz | Ypy1h = new Ypy1h();
+    public mFIHk (): string {
+        return "";
+    }
 
     private bs3ifcdJVg (): string {
         return "";
     }
 
-    public mFIHk (): string {
-        return "";
-    }
-
 }
 
-@jsonObject({namingStrategy: new SnakeCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })
 export class VkxJ3PCZr extends Serializable {
-
-    @jsonName("aAmeVZtNyt")
-    @jsonProperty(KZqIC, Ypy1h)
-    private readonly hNLBA80y: KZqIC | Ypy1h = new KZqIC();
 
     @jsonName("rf39")
     @jsonProperty([String], [Ypy1h], [KZqIC])
     public jVy7BB3: [KZqIC] | [string] | [Ypy1h] = ["V"];
+
+    @jsonName("aAmeVZtNyt")
+    @jsonProperty(KZqIC, Ypy1h)
+    private readonly hNLBA80y: KZqIC | Ypy1h = new KZqIC();
 
 
     @jsonProperty(Ypy1h, [KZqIC])
@@ -209,7 +211,7 @@ export class VkxJ3PCZr extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new SnakeCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })
 export class Kn2Sdw4H extends Serializable {
 
     @jsonName("k9PCZCF")
@@ -246,16 +248,15 @@ export class Kn2Sdw4H extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new PascalCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new PascalCaseNamingStrategy() })
 export class BLZQ9UnYBE extends Serializable {
+
+    @jsonProperty(KZqIC, [VkxJ3PCZr], [KZqIC])
+    public gmAw: KZqIC | [KZqIC] | [VkxJ3PCZr] = [new VkxJ3PCZr()];
 
     @jsonName("z4uOt")
     @jsonProperty(KZqIC, EKNGS, [Number])
     private readonly gIWTHLCWHUZ: EKNGS | KZqIC | [number] = new KZqIC();
-
-
-    @jsonProperty(KZqIC, [VkxJ3PCZr], [KZqIC])
-    public gmAw: KZqIC | [KZqIC] | [VkxJ3PCZr] = [new VkxJ3PCZr()];
 
     @jsonName("aN31vgsL")
     @jsonProperty([KZqIC], VkxJ3PCZr, KZqIC)
@@ -273,18 +274,22 @@ export class BLZQ9UnYBE extends Serializable {
         return "";
     }
 
-    private tqEgKOEe (): string {
+    public eQN6vC (): string {
         return "";
     }
 
-    public eQN6vC (): string {
+    private tqEgKOEe (): string {
         return "";
     }
 
 }
 
-@jsonObject({namingStrategy: new KebabCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new KebabCaseNamingStrategy() })
 export class WRI5 extends Serializable {
+
+    @jsonName("qNuk1q0")
+    @jsonProperty(KZqIC, [KZqIC])
+    public oGG2T: KZqIC | [KZqIC] = [new KZqIC()];
 
     @jsonName("z7HOwoPkC")
     @jsonProperty([K5plrSn])
@@ -293,10 +298,6 @@ export class WRI5 extends Serializable {
     @jsonName("n4hBwl2Am")
     @jsonProperty(NXYEH80BnU)
     private readonly zLqv: NXYEH80BnU = new NXYEH80BnU();
-
-    @jsonName("qNuk1q0")
-    @jsonProperty(KZqIC, [KZqIC])
-    public oGG2T: KZqIC | [KZqIC] = [new KZqIC()];
 
     public kwu (): number {
         return 0;
@@ -308,8 +309,23 @@ export class WRI5 extends Serializable {
 
 }
 
-@jsonObject({namingStrategy: new KebabCaseNamingStrategy()})
+@jsonObject({ namingStrategy: new KebabCaseNamingStrategy() })
 export class PYYdTRRpJ extends Serializable {
+
+    @jsonName("u0Cz")
+    @jsonProperty(Ypy1h)
+    public qFLxSPga: Ypy1h = new Ypy1h();
+
+    @jsonName("mQCxuU")
+    @jsonProperty(KZqIC)
+    public ouT0rR8cAn7: KZqIC = new KZqIC();
+
+    @jsonProperty(EKNGS)
+    public ywSE8Kgiy: EKNGS = new EKNGS();
+
+    @jsonName("dccC2")
+    @jsonProperty(BLZQ9UnYBE)
+    public aH1: BLZQ9UnYBE = new BLZQ9UnYBE();
 
     @jsonName("dGlO7")
     @jsonProperty(UEiz)
@@ -319,21 +335,9 @@ export class PYYdTRRpJ extends Serializable {
     @jsonProperty(NXYEH80BnU)
     private readonly jlKesv8Jhks: NXYEH80BnU = new NXYEH80BnU();
 
-    @jsonName("u0Cz")
-    @jsonProperty(Ypy1h)
-    public qFLxSPga: Ypy1h = new Ypy1h();
-
     @jsonName("ah7SSDMYP6")
     @jsonProperty(K5plrSn)
     private readonly tXNWL: K5plrSn = new K5plrSn();
-
-    @jsonName("mQCxuU")
-    @jsonProperty(KZqIC)
-    public ouT0rR8cAn7: KZqIC = new KZqIC();
-
-
-    @jsonProperty(EKNGS)
-    public ywSE8Kgiy: EKNGS = new EKNGS();
 
     @jsonName("iW94kUcfUP")
     @jsonProperty(VkxJ3PCZr)
@@ -342,10 +346,6 @@ export class PYYdTRRpJ extends Serializable {
     @jsonName("dxkSEOEaw")
     @jsonProperty(Kn2Sdw4H)
     private readonly vZpsVP8TI7t: Kn2Sdw4H = new Kn2Sdw4H();
-
-    @jsonName("dccC2")
-    @jsonProperty(BLZQ9UnYBE)
-    public aH1: BLZQ9UnYBE = new BLZQ9UnYBE();
 
     @jsonName("f6JgY")
     @jsonProperty(WRI5)
@@ -369,4 +369,4 @@ export class PYYdTRRpJ extends Serializable {
 
 }
 
-export const TestClass = PYYdTRRpJ;
+export { PYYdTRRpJ as TestClass };
