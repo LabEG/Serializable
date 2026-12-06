@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.6.0] - 2026-12-06
+
+### 🚀 Features
+
+- Run tests through TypeScript module hooks instead of ts-node
+
+### ⚙️ Miscellaneous Tasks
+
+- *(deps-dev)* Bump js-yaml from 4.3.1 to 4.3.2 (#75)
+- *(deps-dev)* Bump smol-toml from 1.7.1 to 1.9.1 (#77)
+- *(deps)* Bump brace-expansion (#78)
+- *(deps)* Bump github/codeql-action from 4.38.2 to 4.38.3 (#79)
+- *(deps)* Bump github/codeql-action from 4.38.3 to 4.39.0 (#80)
+- *(deps)* Bump github/codeql-action from 4.39.0 to 4.39.1 (#82)
+- *(deps-dev)* Bump fast-uri from 3.1.7 to 3.1.9 (#83)
+- *(deps)* Bump github/codeql-action from 4.39.1 to 4.39.3 (#84)
+- *(deps)* Bump github/codeql-action from 4.39.3 to 4.39.4 (#85)
+- *(deps)* Bump minimatch, @typescript-eslint/utils, @typescript-eslint/eslint-plugin, @typescript-eslint/parser and typescript-eslint (#86)
+- *(deps)* Bump github/codeql-action from 4.39.4 to 4.39.5 (#87)
+- *(deps-dev)* Bump cross-spawn from 7.0.6 to 7.1.2 (#88)
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
 ## [4.5.17] - 2026-10-02
 
 ### ⚙️ Miscellaneous Tasks
