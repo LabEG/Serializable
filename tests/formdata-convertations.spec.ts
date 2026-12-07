@@ -1,9 +1,12 @@
 /* eslint-disable max-statements */
+/* eslint-disable max-lines-per-function */
 
 void import("reflect-metadata"); // Polyfill
 import { describe, it } from "node:test";
 import type { Friend as IFriend } from "./models/User.js";
+import { Serializable } from "../src/classes/Serializable.js";
 import { assert } from "chai";
+import { jsonProperty } from "../src/decorators/JsonProperty.js";
 
 
 describe("FormData convertation", () => {
@@ -51,5 +54,39 @@ describe("FormData convertation", () => {
                 `friend ${String(index)} name is not equal`
             );
         });
+    });
+
+    it("nested plain objects are converted to FormData with dot notation", () => {
+        class Employee extends Serializable {
+
+            @jsonProperty(String)
+            public name: string = "";
+
+            @jsonProperty(Object)
+            public address: object = {};
+
+            @jsonProperty([Object])
+            public phoneNumbers: object[] = [];
+
+        }
+
+        const employee = new Employee().fromJSON({
+            name: "John Doe",
+            address: { city: "New York", zip: "10001" },
+            phoneNumbers: [{ number: "111" }, { number: "222" }]
+        });
+
+        const formData = employee.toFormData();
+
+        assert.strictEqual(formData.get("name"), "John Doe", "name is not equal");
+        assert.strictEqual(formData.get("address.city"), "New York", "address.city is not equal");
+        assert.strictEqual(formData.get("address.zip"), "10001", "address.zip is not equal");
+        assert.strictEqual(formData.get("phoneNumbers[0].number"), "111", "phoneNumbers[0].number is not equal");
+        assert.strictEqual(formData.get("phoneNumbers[1].number"), "222", "phoneNumbers[1].number is not equal");
+        assert.deepEqual(
+            [...formData.keys()],
+            ["name", "address.city", "address.zip", "phoneNumbers[0].number", "phoneNumbers[1].number"],
+            "form fields order is not equal"
+        );
     });
 });

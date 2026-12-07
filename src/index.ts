@@ -26,10 +26,6 @@ export { KebabCaseNamingStrategy } from "./naming-strategies/KebabCaseNamingStra
 export { CamelCaseNamingStrategy } from "./naming-strategies/CamelCaseNamingStrategy.js";
 
 // Functions
-export { classToFormData } from "./functions/ClassToFormData.js";
-export { deserializeProperty } from "./functions/DeserializeProperty.js";
 export { fromJSON } from "./functions/FromJSON.js";
-export { getPropertyName } from "./functions/GetPropertyName.js";
-export { onWrongType } from "./functions/OnWrongType.js";
 export { toJSON } from "./functions/ToJSON.js";
 

@@ -908,10 +908,6 @@ console.log(team.members[0] instanceof User); // true
 
   Serializes an object to a plain JavaScript object.
 
-- **`classToFormData(obj: object, formPrefix?: string, formData?: FormData): FormData`**
-
-  Converts an object to FormData format.
-
 ### Available Naming Strategies
 
 - `SnakeCaseNamingStrategy` - Converts to snake_case

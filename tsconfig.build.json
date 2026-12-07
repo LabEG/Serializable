@@ -1,9 +1,10 @@
 {
     "extends": "./tsconfig.json",
     "compilerOptions": {
-        "module": "ES2015",
         "declaration": true,
         "diagnostics": true,
+        "rewriteRelativeImportExtensions": true,
+        "rootDir": "./src",
         "outDir": "dist/",
         "noEmit": false
     },

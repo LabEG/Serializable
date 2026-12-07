@@ -4,8 +4,12 @@ void import("reflect-metadata"); // Polyfill
 import type { Friend as IFriend, User as IUser } from "./models/User.js";
 import type { FriendSimple as IFriendSimple, UserSimple as IUserSimple } from "./models/UserSimple.js";
 import { describe, it } from "node:test";
+import { jsonIgnore, jsonName, jsonObject, jsonProperty } from "../src/index.js";
+import { Serializable } from "../src/classes/Serializable.js";
+import { SnakeCaseNamingStrategy } from "../src/naming-strategies/SnakeCaseNamingStrategy.js";
 import { assert } from "chai";
 import { fromJSON } from "../src/functions/FromJSON.js";
+import { toJSON } from "../src/functions/ToJSON.js";
 
 describe("Base functions", () => {
     it("should deserialize JSON to User instance using instance method fromJSON()", async () => {
@@ -213,5 +217,52 @@ describe("Base functions", () => {
             assert.strictEqual(friend.id, object.friends[index].id, `friend ${String(index)} id is not equal`);
             assert.strictEqual(friend.name, object.friends[index].name, `friend ${String(index)} name is not equal`);
         });
+    });
+
+    it("should serialize plain class instance using standalone toJSON() function", async () => {
+        const { UserSimple } = await import("./models/UserSimple.js");
+        const json = await import("./jsons/json-generator.json", { with: { type: "json" } });
+
+        const [object] = Reflect.get(json, "default");
+
+        const user: IUserSimple = fromJSON(UserSimple, object);
+        user.isExpanded = true;
+        const serialized = toJSON(user);
+
+        assert.deepEqual(
+            Object.keys(serialized),
+            Object.keys(new UserSimple()).filter((key) => key !== "isExpanded"),
+            "serialized keys are not equal"
+        );
+        assert.isUndefined(Reflect.get(serialized, "isExpanded"), "isExpanded must be dropped");
+        assert.strictEqual(serialized.name, object.name, "name is not equal");
+        assert.instanceOf(serialized.registered, Date, "registered is not a Date");
+        assert.strictEqual(Reflect.get(serialized, "friends"), user.friends, "friends must be the same");
+    });
+
+    it("standalone toJSON() must respect jsonName, jsonIgnore and naming strategy for plain classes", () => {
+        @jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })
+        class ApiRequest {
+
+            @jsonProperty(String)
+            public requestId: string = "REQ-12345";
+
+            @jsonProperty(String)
+            @jsonName("login")
+            public userName: string = "john_doe";
+
+            @jsonIgnore()
+            public password: string = "secret";
+
+        }
+
+        const request = new ApiRequest();
+
+        const serialized = toJSON(request);
+
+        assert.deepEqual(Object.keys(serialized), ["request_id", "login"], "serialized keys are not equal");
+        assert.strictEqual(serialized.request_id, "REQ-12345", "request_id is not equal");
+        assert.strictEqual(serialized.login, "john_doe", "login is not equal");
+        assert.isFalse(request instanceof Serializable, "plain class must not become a Serializable");
     });
 });

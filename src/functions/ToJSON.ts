@@ -1,8 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable no-prototype-builtins */
 
-import { Serializable } from "../classes/Serializable.js";
-import { getPropertyName } from "./GetPropertyName.js";
+import { JsonSerializer } from "../classes/layers/JsonSerializer.js";
+import type { Serializable } from "../classes/Serializable.js";
+import { createSerializableProxy } from "./SerializableProxy.js";
 
 /**
  * Serializes an object or Serializable instance to a plain JavaScript object suitable for JSON conversion.
@@ -13,15 +12,15 @@ import { getPropertyName } from "./GetPropertyName.js";
  * @returns {Record<string, unknown>} A plain object with all serializable properties
  *
  * @remarks
- * - Symbol properties are automatically skipped
- * - Properties marked with @JsonIgnore decorator are excluded
+ * - Symbol properties are skipped
+ * - Properties marked with @JsonIgnore are excluded
  * - Property names are transformed according to @JsonName decorators and naming strategies
- * - For Serializable instances, uses the instance's getJsonPropertyName method
- * - For plain objects, uses the standalone getPropertyName function
+ * - Instances of `Serializable` subclasses are serialized by their own `toJSON` method,
+ *   any other object is serialized by the same method of `Serializable`
  *
  * @example
  * ```typescript
- * class User extends Serializable {
+ * class User {
  *   @JsonProperty()
  *   firstName: string = "John";
  *
@@ -38,25 +37,6 @@ import { getPropertyName } from "./GetPropertyName.js";
  * // Note: password is excluded due to @JsonIgnore
  * ```
  */
-export const toJSON = (obj: Serializable | object): Record<string, unknown> => {
-    const toJson: Record<string, unknown> = {};
-    const keys = Reflect.ownKeys(obj);
-
-    for (const key of keys) {
-        if (typeof key === "symbol") {
-            // eslint-disable-next-line no-continue
-            continue;
-        }
-
-        if (obj.hasOwnProperty(key)) {
-            if (Reflect.getMetadata("ts-serializable:jsonIgnore", obj.constructor.prototype, key) !== true) {
-                const toProp = obj instanceof Serializable ?
-                    obj.getJsonPropertyName(key) :
-                    getPropertyName(obj, key);
-                Reflect.set(toJson, toProp, Reflect.get(obj, key));
-            }
-        }
-    }
-
-    return toJson;
-};
+export const toJSON = (obj: Serializable | object): Record<string, unknown> => (obj instanceof JsonSerializer ?
+    obj.toJSON() :
+    JsonSerializer.prototype.toJSON.call(createSerializableProxy(obj)));

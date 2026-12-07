@@ -1,10 +1,16 @@
 /* eslint-disable max-statements */
 /* eslint-disable max-lines-per-function */
+/* eslint-disable max-classes-per-file */
 void import("reflect-metadata"); // Polyfill
 import { describe, it } from "node:test";
 import type { FriendSnake } from "./models/UserSnake.js";
+import { KebabCaseNamingStrategy } from "../src/naming-strategies/KebabCaseNamingStrategy.js";
+import { Serializable } from "../src/classes/Serializable.js";
+import { SerializationSettings } from "../src/models/SerializationSettings.js";
 import { SnakeCaseNamingStrategy } from "../src/naming-strategies/SnakeCaseNamingStrategy.js";
 import { assert } from "chai";
+import { fromJSON } from "../src/functions/FromJSON.js";
+import { jsonProperty } from "../src/decorators/JsonProperty.js";
 
 describe("Naming strategies", () => {
     it("deserialize must support snack case naming by fromJson parameters", async () => {
@@ -138,5 +144,47 @@ describe("Naming strategies", () => {
         const user2 = new UserSnakeObject().fromJSON(user1);
 
         assert.deepEqual(user1, user2);
+    });
+
+    it("Serializable.defaultSettings must support reassignment and mutation", () => {
+        class Profile extends Serializable {
+
+            @jsonProperty(String)
+            public firstName: string = "";
+
+            @jsonProperty(String)
+            public lastName: string = "";
+
+        }
+
+
+        class PlainProfile {
+
+            @jsonProperty(String)
+            public firstName: string = "";
+
+            @jsonProperty(String)
+            public lastName: string = "";
+
+        }
+
+        const originalSettings = Serializable.defaultSettings;
+
+        try {
+            Serializable.defaultSettings = new SerializationSettings();
+            Serializable.defaultSettings.namingStrategy = new KebabCaseNamingStrategy();
+
+            const json = Object.fromEntries([["first-name", "John"], ["last-name", "Doe"]]);
+            const user = new Profile().fromJSON(json);
+            const plainUser = fromJSON(new PlainProfile(), json);
+
+            assert.strictEqual(user.firstName, "John", "firstName is not equal");
+            assert.strictEqual(user.lastName, "Doe", "lastName is not equal");
+            assert.strictEqual(plainUser.firstName, "John", "plain firstName is not equal");
+            assert.deepEqual(Object.keys(user.toJSON()), ["first-name", "last-name"], "keys are not equal");
+            assert.deepEqual([...user.toFormData().keys()], ["first-name", "last-name"], "form keys are not equal");
+        } finally {
+            Serializable.defaultSettings = originalSettings;
+        }
     });
 });
