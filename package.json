@@ -54,7 +54,7 @@
         "husky": "^9.1.7",
         "lint-staged": "^17.7.0",
         "reflect-metadata": "^0.2.2",
-        "typescript": "^6.0.3"
+        "typescript": "^7.0.2"
     },
     "keywords": [
         "serialization",
