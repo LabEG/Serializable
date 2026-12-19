@@ -32,6 +32,8 @@
     "scripts": {
         "lint": "eslint --fix .",
         "test": "node --import ./register-typescript.js --test --test-reporter=spec --test-reporter-destination=stdout \"tests/**/*.spec.ts\"",
+        "test:types": "npm run build && node --import ./register-typescript.js --test --test-reporter=spec \"tests/**/*.types.ts\"",
+        "test:regressions": "npm run test:types && node --import ./register-typescript.js --test --test-reporter=spec \"tests/**/*.regression.ts\"",
         "test-watch": "node --watch --import ./register-typescript.js --test --test-reporter=spec --test-reporter-destination=stdout \"tests/**/*.spec.ts\"",
         "coverage": "node --import ./register-typescript.js --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"tests/**/*.spec.ts\"",
         "build": "tsc --project tsconfig.build.json && node ./dist/index.js",

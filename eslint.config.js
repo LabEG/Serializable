@@ -10,7 +10,7 @@ export default [
         }
     },
     {
-        files: ["tests/**/*.spec.ts"],
+        files: ["tests/**/*.spec.ts", "tests/**/*.regression.ts", "tests/**/*.types.ts"],
         rules: {
             "@typescript-eslint/no-floating-promises": [
                 "error",
