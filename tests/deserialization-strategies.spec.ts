@@ -1,11 +1,13 @@
 /* eslint-disable max-classes-per-file */
 /* eslint-disable max-lines-per-function */
 void import("reflect-metadata"); // Polyfill
+import { type IDeserializationContext, NOT_MATCHED } from "../src/deserialization-strategies/IDeserializationStrategy.js";
 import { describe, it } from "node:test";
 import type { AcceptedTypes } from "../src/models/AcceptedType.js";
 import { Serializable } from "../src/classes/Serializable.js";
 import { assert } from "chai";
 import { jsonProperty } from "../src/decorators/JsonProperty.js";
+import { tryDeserializeValue } from "../src/deserializers/JsonDataDeserializer.js";
 
 class Holder extends Serializable {
 
@@ -19,6 +21,24 @@ class Holder extends Serializable {
     }
 
 }
+
+describe("Matching before fallback", () => {
+    it("distinguishes a miss from null and undefined without invoking the field error handler", () => {
+        const unexpected = (): never => {
+            throw new Error("Matching scalar types must not recurse or report a mismatch");
+        };
+        const context: IDeserializationContext = {
+            path: "prop",
+            deserializeElement: unexpected,
+            deserializeObject: unexpected,
+            reportError: unexpected
+        };
+
+        assert.strictEqual(tryDeserializeValue([String, Number], false, context), NOT_MATCHED);
+        assert.isNull(tryDeserializeValue([String, null], null, context));
+        assert.isUndefined(tryDeserializeValue([String, void 0], void 0, context));
+    });
+});
 
 describe("Deserialization strategies", () => {
     it("null and undefined are returned only for the same accepted types", () => {

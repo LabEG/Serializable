@@ -12,7 +12,7 @@ import { PrimitiveStrategy } from "./PrimitiveStrategy.js";
  * The order matters: ClassStrategy must be checked before InstanceStrategy. InstanceStrategy is applicable
  * to any class constructor and checks the value after the strategy of the type itself.
  */
-const createDeserializationStrategies = (): IDeserializationStrategy[] => [
+const deserializationStrategies: readonly IDeserializationStrategy[] = [
     new NullAndUndefinedStrategy(),
     new PrimitiveStrategy(),
     new DateStrategy(),
@@ -21,22 +21,12 @@ const createDeserializationStrategies = (): IDeserializationStrategy[] => [
     new InstanceStrategy()
 ];
 
-/*
- * The strategies are created on the first use: JsonDeserializer, ClassStrategy and FromJSON import each other
- * in a circle, all classes must be defined before the instances are created.
- */
-let deserializationStrategies: readonly IDeserializationStrategy[] = [];
-
 /**
  * Finds the strategies that handle the accepted type of a property, in order of precedence.
  *
  * @param {AcceptedTypes} acceptedType - The accepted type of a property
  * @returns {IDeserializationStrategy[]} The strategies, empty when the type is not supported
  */
-export const getDeserializationStrategies = (acceptedType: AcceptedTypes): IDeserializationStrategy[] => {
-    if (deserializationStrategies.length === 0) {
-        deserializationStrategies = createDeserializationStrategies();
-    }
-
-    return deserializationStrategies.filter((strategy) => strategy.isApplicable(acceptedType));
-};
+export const getDeserializationStrategies = (acceptedType: AcceptedTypes): IDeserializationStrategy[] => (
+    deserializationStrategies.filter((strategy) => strategy.isApplicable(acceptedType))
+);

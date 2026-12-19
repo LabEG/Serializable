@@ -8,9 +8,6 @@ import {
     isClassConstructor
 } from "./IDeserializationStrategy.js";
 import type { AcceptedTypes } from "../models/AcceptedType.js";
-import type { JsonDeserializer } from "../classes/layers/JsonDeserializer.js";
-import { SerializableCore } from "../classes/layers/SerializableCore.js";
-import { fromJSON } from "../functions/FromJSON.js";
 
 /*
  * Types processed by the other strategies and the native types that can not be created from a JSON object,
@@ -27,17 +24,14 @@ if (typeof File !== "undefined") {
  */
 export class ClassStrategy implements IDeserializationStrategy {
 
-    public isApplicable (acceptedType: AcceptedTypes): boolean {
-        return isClassConstructor(acceptedType) &&
-            (acceptedType.prototype instanceof SerializableCore || !typesNotToInstantiate.includes(acceptedType));
+    public isApplicable (acceptedType: AcceptedTypes): acceptedType is new () => object {
+        return isClassConstructor(acceptedType) && !typesNotToInstantiate.includes(acceptedType);
     }
 
     public deserialize (acceptedType: AcceptedTypes, jsonValue: unknown, context: IDeserializationContext): unknown {
         if (
-            !isClassConstructor(acceptedType) ||
             !this.isApplicable(acceptedType) ||
             jsonValue === null ||
-            jsonValue === void 0 ||
             typeof jsonValue !== "object" ||
             Array.isArray(jsonValue)
         ) {
@@ -45,14 +39,8 @@ export class ClassStrategy implements IDeserializationStrategy {
         }
 
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        const TypeConstructor = acceptedType as new () => JsonDeserializer;
-
-        if (acceptedType.prototype instanceof SerializableCore) {
-            return new TypeConstructor().fromJSON(jsonValue, context.settings);
-        }
-
-        // Class without Serializable base class
-        return fromJSON(new TypeConstructor(), jsonValue, context.settings);
+        const Model = acceptedType;
+        return context.deserializeObject(new Model(), jsonValue);
     }
 
 }

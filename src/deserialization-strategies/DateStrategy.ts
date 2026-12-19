@@ -33,7 +33,7 @@ export class DateStrategy implements IDeserializationStrategy {
         }
 
         if (isNaN(unicodeTime)) { // Preserve invalid time
-            context.deserializer.onWrongType(context.prop, "is an invalid date", jsonValue);
+            context.reportError("is an invalid date", jsonValue);
         }
 
         return new Date(unicodeTime);

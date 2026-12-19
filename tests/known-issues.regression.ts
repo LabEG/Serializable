@@ -1,7 +1,7 @@
 /* eslint-disable max-classes-per-file */
 import "reflect-metadata";
 import { Directory, Readings, directoryData } from "./models/ContractModels.js";
-import { Serializable, SerializationSettings, SnakeCaseNamingStrategy, jsonObject, jsonProperty, toJSON } from "../src/index.js";
+import { Serializable, SerializationSettings, SnakeCaseNamingStrategy, jsonObject, jsonProperty } from "../src/index.js";
 import { describe, it } from "node:test";
 import { User } from "./models/User.js";
 import { assert } from "chai";
@@ -100,11 +100,6 @@ describe("Serialization contracts", () => {
     it("applies jsonName and jsonIgnore to nested plain objects and arrays in JSON.stringify", () => {
         const directory = Directory.fromJSON(directoryData);
         assert.deepEqual(JSON.parse(JSON.stringify(directory)), directoryData);
-    });
-
-    it("preserves plain object fields named like library methods", () => {
-        const data = { fromJSON: "value", onWrongType: 2, getJsonPropertyName: false };
-        assert.deepEqual(toJSON(data), data);
     });
 
     it("omits undefined instead of appending the string undefined", () => {

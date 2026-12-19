@@ -1,5 +1,8 @@
-
-import { FormDataSerializer } from "./layers/FormDataSerializer.js";
+import { JsonDataDeserializer, logWrongType } from "../deserializers/JsonDataDeserializer.js";
+import { defaults, resolvePropertyName } from "../core/SettingsResolver.js";
+import type { AcceptedTypes } from "../models/AcceptedType.js";
+import { FormDataSerializer } from "../serializers/FormDataSerializer.js";
+import { JsonDataSerializer } from "../serializers/JsonDataSerializer.js";
 import type { SerializationSettings } from "../models/SerializationSettings.js";
 
 /**
@@ -7,26 +10,32 @@ import type { SerializationSettings } from "../models/SerializationSettings.js";
  * objects to and from JSON format. This class uses decorators to define how properties
  * should be serialized and deserialized.
  *
- * The methods are grouped by responsibility in the layers of the inheritance chain:
- * SerializableCore, JsonDeserializer, JsonSerializer and FormDataSerializer.
- *
  * @export
  * @class Serializable
  * @example
  * ```typescript
  * class User extends Serializable {
- *   @JsonProperty()
- *   name: string;
+ *   @jsonProperty(String)
+ *   name = "";
  *
- *   @JsonProperty()
- *   age: number;
+ *   @jsonProperty(Number)
+ *   age = 0;
  * }
  *
  * const user = User.fromJSON({ name: "John", age: 30 });
  * const json = user.toJSON();
  * ```
  */
-export class Serializable extends FormDataSerializer {
+export class Serializable {
+
+    /** Shared defaults for subclasses and standalone operations. */
+    public static get defaultSettings (): SerializationSettings {
+        return defaults.settings;
+    }
+
+    public static set defaultSettings (settings: SerializationSettings) {
+        defaults.settings = settings;
+    }
 
     /**
      * Creates a new instance of the class and deserializes JSON data into it.
@@ -76,4 +85,58 @@ export class Serializable extends FormDataSerializer {
         return new this().fromJSON(JSON.parse(str), settings);
     }
 
+    private static readonly nameOf = (target: object, property: string): string => (target instanceof Serializable ?
+        target.getJsonPropertyName(property) :
+        resolvePropertyName(target, property));
+
+    /** Populate decorated fields, leaving absent fields untouched. */
+    public fromJSON (json: object, settings?: Partial<SerializationSettings>): this {
+        // eslint-disable-next-line @typescript-eslint/no-use-before-define
+        return jsonDataDeserializer.deserialize(this, json, settings);
+    }
+
+    /** Parse a JSON string and populate this instance. Invalid JSON throws SyntaxError. */
+    public fromString (str: string, settings?: Partial<SerializationSettings>): this {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        return this.fromJSON(JSON.parse(str), settings);
+    }
+
+    /** Convert a single value, reporting a mismatch and keeping the current property if no type matches. */
+    // eslint-disable-next-line @typescript-eslint/max-params
+    public deserializeProperty (
+        prop: string,
+        acceptedTypes: AcceptedTypes[],
+        jsonValue: unknown,
+        settings?: Partial<SerializationSettings>
+    ): unknown {
+        // eslint-disable-next-line @typescript-eslint/no-use-before-define
+        return jsonDataDeserializer.deserializeProperty(this, prop, acceptedTypes, jsonValue, settings);
+    }
+
+    /** Override to collect errors or throw instead of logging the invalid value. */
+    public onWrongType (prop: string, message: string, jsonValue: unknown): void {
+        logWrongType(this, prop, message, jsonValue);
+    }
+
+    /** Resolve explicit names and naming strategies for both input and output. */
+    public getJsonPropertyName (property: string, settings?: Partial<SerializationSettings>): string {
+        return resolvePropertyName(this, property, settings);
+    }
+
+    /** Return a shallow object with transformed names and ignored fields omitted. */
+    public toJSON (): Record<string, unknown> {
+        return new JsonDataSerializer(Serializable.nameOf).serialize(this);
+    }
+
+    public toString (): string {
+        return JSON.stringify(this.toJSON());
+    }
+
+    /** Append fields to a new or existing form, optionally under a dotted prefix. */
+    public toFormData (formPrefix?: string, formData?: FormData): FormData {
+        return new FormDataSerializer(Serializable.nameOf, formData).serialize(this, formPrefix);
+    }
+
 }
+
+export const jsonDataDeserializer = new JsonDataDeserializer(Serializable);

@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-invalid-void-type */
 
 import type { AcceptedType, AcceptedTypes } from "../models/AcceptedType.js";
-import type { JsonDeserializer } from "../classes/layers/JsonDeserializer.js";
 import type { SerializationSettings } from "../models/SerializationSettings.js";
 
 /*
@@ -30,20 +29,12 @@ export const isClassConstructor = (acceptedType: AcceptedTypes): acceptedType is
  */
 export interface IDeserializationContext {
 
-    /**
-     * The instance that deserializes the property.
-     */
-    deserializer: JsonDeserializer;
-
-    /**
-     * The name of the property being deserialized.
-     */
-    prop: string;
-
-    /**
-     * Optional settings to override default deserialization behavior.
-     */
-    settings?: Partial<SerializationSettings>;
+    /** Model path including array indices, independent of the local name passed to onWrongType. */
+    readonly path: string;
+    readonly settings?: Partial<SerializationSettings>;
+    readonly deserializeElement: (index: number, types: AcceptedTypes[], value: unknown) => unknown;
+    readonly deserializeObject: (target: object, json: object) => object;
+    readonly reportError: (message: string, value: unknown) => void;
 
 }
 

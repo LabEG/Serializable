@@ -19,15 +19,10 @@ export class ArrayStrategy implements IDeserializationStrategy {
         }
 
         if (acceptedType[0] === void 0) {
-            context.deserializer.onWrongType(context.prop, "invalid type", jsonValue);
+            context.reportError("invalid type", jsonValue);
         }
 
-        return jsonValue.map((arrayValue: unknown) => context.deserializer.deserializeProperty(
-            context.prop,
-            acceptedType,
-            arrayValue,
-            context.settings
-        ));
+        return jsonValue.map((value: unknown, index) => context.deserializeElement(index, acceptedType, value));
     }
 
 }

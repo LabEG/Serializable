@@ -21,3 +21,22 @@ it("a public onWrongType override can implement strict error handling", () => {
         StrictUser.fromString("{}");
     `);
 });
+
+it("standalone functions preserve the types of plain models and Serializable subclasses", () => {
+    assertCompiles(`
+        import { Serializable, fromJSON, jsonProperty, toJSON } from "ts-serializable";
+
+        class Address {
+            @jsonProperty(String) city = "";
+        }
+        class Person extends Serializable {
+            @jsonProperty(Address) address = new Address();
+            override toJSON() { return { ...super.toJSON(), kind: "person" }; }
+        }
+
+        const address: Address = fromJSON(Address, { city: "Rome" });
+        const person: Person = fromJSON(new Person(), { address: toJSON(address) });
+        const copy: Person = fromJSON(Person, toJSON(person));
+        const form: FormData = copy.toFormData();
+    `);
+});
