@@ -5,6 +5,7 @@ import { type IDeserializationContext, NOT_MATCHED } from "../src/deserializatio
 import { describe, it } from "node:test";
 import { Serializable } from "../src/classes/Serializable.js";
 import { assert } from "chai";
+import { fromJSON } from "../src/functions/FromJSON.js";
 import { jsonProperty } from "../src/decorators/JsonProperty.js";
 import { tryDeserializeValue } from "../src/deserializers/JsonDataDeserializer.js";
 
@@ -22,6 +23,32 @@ class Holder extends Serializable {
 }
 
 describe("Matching before fallback", () => {
+    it("skips incompatible array and class alternatives before reporting errors", () => {
+        const holder = new Holder();
+        assert.strictEqual(holder.deserializeProperty("prop", [[Number], Holder, String], "text"), "text");
+        assert.deepEqual(holder.deserializeProperty("prop", [Holder, [Number]], [1]), [1]);
+        assert.isNull(holder.deserializeProperty("prop", [Holder, null], null));
+        assert.isEmpty(holder.errors);
+    });
+
+    it("falls back for uncloneable data but propagates exceptions from getters", () => {
+        const holder = new Holder();
+        const record = { unsupported: Symbol("value") };
+        assert.strictEqual(holder.deserializeProperty("prop", [Object], record), "default");
+        assert.deepEqual(holder.errors, ["prop is invalid"]);
+
+        const broken = Object.defineProperty({}, "value", {
+            enumerable: true,
+            get (): never {
+                throw new Error("getter failed");
+            }
+        });
+        assert.throws(() => {
+            holder.deserializeProperty("prop", [Object], broken);
+        }, "getter failed");
+        assert.lengthOf(holder.errors, 1);
+    });
+
     it("distinguishes a miss from null and undefined without invoking the field error handler", () => {
         const unexpected = (): never => {
             throw new Error("Matching scalar types must not recurse or report a mismatch");
@@ -36,6 +63,38 @@ describe("Matching before fallback", () => {
         assert.strictEqual(tryDeserializeValue([String, Number], false, context), NOT_MATCHED);
         assert.isNull(tryDeserializeValue([String, null], null, context));
         assert.isUndefined(tryDeserializeValue([String, void 0], void 0, context));
+    });
+});
+
+describe("Deserialization errors", () => {
+    it("distinguishes malformed JSON from valid JSON with an invalid root", () => {
+        const holder = new Holder();
+        assert.throws(() => {
+            Holder.fromString("{");
+        }, SyntaxError);
+        assert.strictEqual(holder.fromString("null"), holder);
+        holder.fromString("42");
+        holder.fromJSON([1]);
+        assert.strictEqual(holder.prop, "default");
+        assert.deepEqual(holder.errors, ["null is not an object", "42 is not an object", "1 is not an object"]);
+    });
+
+    it("logs a mismatch once and keeps the original value for both model styles", (context) => {
+        class Plain {
+
+            @jsonProperty(String)
+            public name = "original";
+
+        }
+
+        const log = context.mock.method(console, "error", () => void 0);
+        const model = Object.assign(new Serializable(), { name: "original" });
+        assert.strictEqual(model.deserializeProperty("name", [String], 42), "original");
+        assert.strictEqual(fromJSON(Plain, { name: 42 }).name, "original");
+        assert.deepEqual(log.mock.calls.map((call) => call.arguments), [
+            ["Serializable.fromJSON: json.name is invalid:", 42],
+            ["Plain.fromJSON: json.name is invalid:", 42]
+        ]);
     });
 });
 

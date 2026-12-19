@@ -43,8 +43,8 @@ Enhancement suggestions are welcome! Please provide:
 
 ### Prerequisites
 
-- Node.js (latest LTS version recommended)
-- npm or pnpm
+- Node.js (latest LTS recommended; CI tests 22.x, 24.x, 26.x and the latest stable release)
+- npm
 
 ### Setup Steps
 
@@ -54,7 +54,7 @@ git clone https://github.com/YOUR_USERNAME/ts-serializable.git
 cd ts-serializable
 
 # Install dependencies
-npm install
+npm ci
 
 # Run tests
 npm test
@@ -101,17 +101,24 @@ chore: upgrade dependencies
 Before submitting your PR:
 
 ```bash
-# Run all tests
+# Run the same checks as CI after npm ci
+npm run lint
+npm run typecheck
+npm run build
 npm test
+npm pack --dry-run
+npm run test:package
 
-# Run tests with coverage
-npm run test:coverage
+# Print coverage for src and write coverage/lcov.info
+npm run coverage
 
 # Check for security vulnerabilities
 npm audit
 ```
 
-All tests must pass before your PR can be merged.
+`npm run lint` never edits files. Use `npm run lint:fix` for automatic fixes.
+
+`npm run test:package` packs the existing build, installs it in a temporary project with the local `reflect-metadata` peer, compiles README examples and runs Quick Start. Use `npm run test:types` to build first. `npm run test:regressions` also runs the serialization regression suite.
 
 ## Review Process
 

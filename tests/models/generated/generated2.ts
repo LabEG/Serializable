@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-private-class-members */
 /* eslint-disable @typescript-eslint/class-methods-use-this */
 
 /* eslint-disable max-lines */
@@ -35,7 +34,7 @@ export class UEiz extends Serializable {
         return "";
     }
 
-    private zTVrS1pSg (): string {
+    protected zTVrS1pSg (): string {
         return "";
     }
 
@@ -46,17 +45,17 @@ export class NXYEH80BnU extends Serializable {
 
     @jsonName("lrn7cySUJ")
     @jsonProperty(String)
-    private readonly zlmMEfYt: string = "";
+    protected readonly zlmMEfYt: string = "";
 
     @jsonName("olydGaMhl95")
     @jsonProperty([Date])
-    private readonly o9TdEuoogrr: [Date] = [new Date("1979-02-28 12:36:08 UTC")];
+    protected readonly o9TdEuoogrr: [Date] = [new Date("1979-02-28 12:36:08 UTC")];
 
     public lO3YtTW3tK (): number {
         return 0;
     }
 
-    private cFqEUKl (): string {
+    protected cFqEUKl (): string {
         return "";
     }
 
@@ -71,17 +70,17 @@ export class Ypy1h extends Serializable {
 
     @jsonName("gHxSr0bO")
     @jsonProperty(String, [Date])
-    private readonly tLMHGx: string | [Date] = [new Date("2099-10-22 17:26:18 UTC")];
+    protected readonly tLMHGx: string | [Date] = [new Date("2099-10-22 17:26:18 UTC")];
 
     public laV (): number {
         return 0;
     }
 
-    private sbvdTS (): string {
+    protected sbvdTS (): string {
         return "";
     }
 
-    private lDNpW (): string {
+    protected lDNpW (): string {
         return "";
     }
 
@@ -92,21 +91,21 @@ export class K5plrSn extends Serializable {
 
     @jsonName("bra1EYsU22")
     @jsonProperty(UEiz, [NXYEH80BnU])
-    private readonly kohb: UEiz | [NXYEH80BnU] = new UEiz();
+    protected readonly kohb: UEiz | [NXYEH80BnU] = new UEiz();
 
     @jsonName("knt")
     @jsonProperty(Ypy1h)
-    private readonly qFTwtb0z2H: Ypy1h = new Ypy1h();
+    protected readonly qFTwtb0z2H: Ypy1h = new Ypy1h();
 
     public fknKb (): number {
         return 0;
     }
 
-    private h5aNPDofu (): number {
+    protected h5aNPDofu (): number {
         return 0;
     }
 
-    private vbuq (): string {
+    protected vbuq (): string {
         return "";
     }
 
@@ -121,29 +120,29 @@ export class KZqIC extends Serializable {
 
     @jsonName("tYMt")
     @jsonProperty([UEiz], UEiz)
-    private readonly lDg5YfJv: UEiz | [UEiz] = new UEiz();
+    protected readonly lDg5YfJv: UEiz | [UEiz] = new UEiz();
 
     @jsonName("d7W")
     @jsonProperty(String, UEiz, Date)
-    private readonly v1Rf: Date | UEiz | string = new Date("2020-10-26 00:02:01 UTC");
+    protected readonly v1Rf: Date | UEiz | string = new Date("2020-10-26 00:02:01 UTC");
 
     public hTGL8WE (): string {
         return "";
     }
 
-    private y2L (): number {
+    protected y2L (): number {
         return 0;
     }
 
-    private oiHqx (): string {
+    protected oiHqx (): string {
         return "";
     }
 
-    private fJT (): string {
+    protected fJT (): string {
         return "";
     }
 
-    private bXPDdRd (): number {
+    protected bXPDdRd (): number {
         return 0;
     }
 
@@ -166,17 +165,17 @@ export class EKNGS extends Serializable {
 
     @jsonName("r5b3JQzI")
     @jsonProperty(NXYEH80BnU, UEiz)
-    private readonly ssKR: NXYEH80BnU | UEiz = new NXYEH80BnU();
+    protected readonly ssKR: NXYEH80BnU | UEiz = new NXYEH80BnU();
 
     @jsonName("ytW4hnmoRb")
     @jsonProperty(Date, [UEiz], NXYEH80BnU)
-    private readonly u70nof: Date | NXYEH80BnU | [UEiz] = [new UEiz()];
+    protected readonly u70nof: Date | NXYEH80BnU | [UEiz] = [new UEiz()];
 
     public mFIHk (): string {
         return "";
     }
 
-    private bs3ifcdJVg (): string {
+    protected bs3ifcdJVg (): string {
         return "";
     }
 
@@ -191,21 +190,21 @@ export class VkxJ3PCZr extends Serializable {
 
     @jsonName("aAmeVZtNyt")
     @jsonProperty(KZqIC, Ypy1h)
-    private readonly hNLBA80y: KZqIC | Ypy1h = new KZqIC();
+    protected readonly hNLBA80y: KZqIC | Ypy1h = new KZqIC();
 
 
     @jsonProperty(Ypy1h, [KZqIC])
-    private readonly heHH: Ypy1h | [KZqIC] = new Ypy1h();
+    protected readonly heHH: Ypy1h | [KZqIC] = new Ypy1h();
 
-    private nHKzXqDqtFO (): number {
+    protected nHKzXqDqtFO (): number {
         return 0;
     }
 
-    private dfxiVLWgQB (): string {
+    protected dfxiVLWgQB (): string {
         return "";
     }
 
-    private wsiWFzAKqK (): string {
+    protected wsiWFzAKqK (): string {
         return "";
     }
 
@@ -224,7 +223,7 @@ export class Kn2Sdw4H extends Serializable {
 
     @jsonName("abPaRRZDc")
     @jsonProperty(EKNGS, [EKNGS])
-    private readonly u78DyUzwUK: EKNGS | [EKNGS] = [new EKNGS()];
+    protected readonly u78DyUzwUK: EKNGS | [EKNGS] = [new EKNGS()];
 
     public pG92bg6uXNL (): string {
         return "";
@@ -242,7 +241,7 @@ export class Kn2Sdw4H extends Serializable {
         return 0;
     }
 
-    private shPZG51 (): string {
+    protected shPZG51 (): string {
         return "";
     }
 
@@ -256,11 +255,11 @@ export class BLZQ9UnYBE extends Serializable {
 
     @jsonName("z4uOt")
     @jsonProperty(KZqIC, EKNGS, [Number])
-    private readonly gIWTHLCWHUZ: EKNGS | KZqIC | [number] = new KZqIC();
+    protected readonly gIWTHLCWHUZ: EKNGS | KZqIC | [number] = new KZqIC();
 
     @jsonName("aN31vgsL")
     @jsonProperty([KZqIC], VkxJ3PCZr, KZqIC)
-    private readonly wOYUhKBHP: KZqIC | VkxJ3PCZr | [KZqIC] = new VkxJ3PCZr();
+    protected readonly wOYUhKBHP: KZqIC | VkxJ3PCZr | [KZqIC] = new VkxJ3PCZr();
 
     public dS6pM (): string {
         return "";
@@ -278,7 +277,7 @@ export class BLZQ9UnYBE extends Serializable {
         return "";
     }
 
-    private tqEgKOEe (): string {
+    protected tqEgKOEe (): string {
         return "";
     }
 
@@ -293,17 +292,17 @@ export class WRI5 extends Serializable {
 
     @jsonName("z7HOwoPkC")
     @jsonProperty([K5plrSn])
-    private readonly eLeWlrXXNcX: [K5plrSn] = [new K5plrSn()];
+    protected readonly eLeWlrXXNcX: [K5plrSn] = [new K5plrSn()];
 
     @jsonName("n4hBwl2Am")
     @jsonProperty(NXYEH80BnU)
-    private readonly zLqv: NXYEH80BnU = new NXYEH80BnU();
+    protected readonly zLqv: NXYEH80BnU = new NXYEH80BnU();
 
     public kwu (): number {
         return 0;
     }
 
-    private adW6c (): string {
+    protected adW6c (): string {
         return "";
     }
 
@@ -329,27 +328,27 @@ export class PYYdTRRpJ extends Serializable {
 
     @jsonName("dGlO7")
     @jsonProperty(UEiz)
-    private readonly rDYO: UEiz = new UEiz();
+    protected readonly rDYO: UEiz = new UEiz();
 
     @jsonName("lbGMV")
     @jsonProperty(NXYEH80BnU)
-    private readonly jlKesv8Jhks: NXYEH80BnU = new NXYEH80BnU();
+    protected readonly jlKesv8Jhks: NXYEH80BnU = new NXYEH80BnU();
 
     @jsonName("ah7SSDMYP6")
     @jsonProperty(K5plrSn)
-    private readonly tXNWL: K5plrSn = new K5plrSn();
+    protected readonly tXNWL: K5plrSn = new K5plrSn();
 
     @jsonName("iW94kUcfUP")
     @jsonProperty(VkxJ3PCZr)
-    private readonly loig: VkxJ3PCZr = new VkxJ3PCZr();
+    protected readonly loig: VkxJ3PCZr = new VkxJ3PCZr();
 
     @jsonName("dxkSEOEaw")
     @jsonProperty(Kn2Sdw4H)
-    private readonly vZpsVP8TI7t: Kn2Sdw4H = new Kn2Sdw4H();
+    protected readonly vZpsVP8TI7t: Kn2Sdw4H = new Kn2Sdw4H();
 
     @jsonName("f6JgY")
     @jsonProperty(WRI5)
-    private readonly mTbC4: WRI5 = new WRI5();
+    protected readonly mTbC4: WRI5 = new WRI5();
 
     public ccNuD0i0dO (): number {
         return 0;
@@ -359,11 +358,11 @@ export class PYYdTRRpJ extends Serializable {
         return 0;
     }
 
-    private ziCOUQd (): number {
+    protected ziCOUQd (): number {
         return 0;
     }
 
-    private fgZIQRr (): string {
+    protected fgZIQRr (): string {
         return "";
     }
 

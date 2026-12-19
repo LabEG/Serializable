@@ -74,11 +74,25 @@ npm install ts-serializable reflect-metadata
 import "reflect-metadata";
 ```
 
+Enable TypeScript's legacy decorators in `tsconfig.json`. The decorators receive their types explicitly, so `emitDecoratorMetadata` is not required. For an ESM application, set `"type": "module"` in `package.json` or use `.mts` files.
+
+```json
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "NodeNext",
+        "strict": true,
+        "experimentalDecorators": true
+    }
+}
+```
+
 ## Quick Start
 
 Here's a simple example to get you started:
 
 ```typescript
+import "reflect-metadata";
 import { jsonProperty, Serializable } from "ts-serializable";
 
 class User extends Serializable {
@@ -110,18 +124,20 @@ console.log(JSON.stringify(jsonOutput)); // {"firstName":"John","lastName":"Doe"
 
 ### Why Use ts-serializable?
 
+Use `fromJSON` for an object and `fromString` for JSON text. Given the `User` class above and a string named `jsonString`:
+
 **Without ts-serializable:**
 
 ```typescript
 const user: object = JSON.parse(jsonString);
-user.getFullName(); // ❌ Runtime Error: user.getFullName is not a function
+console.log(user instanceof User); // false: the parsed object has no getFullName method
 ```
 
 **With ts-serializable:**
 
 ```typescript
-const user: User = User.fromJSON(jsonString);
-user.getFullName(); // ✅ Works perfectly and returns a string
+const user: User = User.fromString(jsonString);
+user.getFullName(); // Returns a string
 ```
 
 ## Core Concepts
@@ -149,14 +165,16 @@ Always provide default values for properties decorated with `@jsonProperty`. Thi
 
 ### Error Handling
 
-By default, the library logs errors to the console but doesn't throw exceptions. For stricter behavior, override the `onWrongType` method:
+By default, the library logs type mismatches and keeps the current property value. For stricter behavior, override the public `onWrongType` method. Malformed JSON passed to `fromString` throws a `SyntaxError` before type checking.
 
 ```typescript
+import { Serializable, jsonProperty } from "ts-serializable";
+
 class StrictUser extends Serializable {
     @jsonProperty(String)
     public name: string = '';
 
-    protected onWrongType(prop: string, message: string, value: unknown): void {
+    public override onWrongType(prop: string, message: string, _value: unknown): never {
         throw new Error(`Invalid property "${prop}": ${message}`);
     }
 }
@@ -261,10 +279,15 @@ class User extends Serializable {
 
 ## Advanced Usage
 
-This example is written in TypeScript, but it also works in JavaScript (without type annotations).
+Use the static methods to create a model or the instance methods to update an existing one.
 
 ```typescript
 import { jsonProperty, Serializable } from "ts-serializable";
+
+class Address extends Serializable {
+    @jsonProperty(String)
+    public city = '';
+}
 
 export class User extends Serializable {
 
@@ -289,8 +312,8 @@ export class User extends Serializable {
     @jsonProperty([String])
     public tags: string[] = []; // default value is necessary
 
-    @jsonProperty(OtherClassConstructor, null)
-    public other: OtherClassConstructor | null = null; // default value is necessary
+    @jsonProperty(Address, null)
+    public address: Address | null = null;
 
     public getFullName(): string {
         return [
@@ -305,26 +328,11 @@ export class User extends Serializable {
     }
 }
 
-/**
-* Without Serializable
-*/
-const user: object = JSON.parse(json);
-user.getFullName();
-// runtime exception: Uncaught TypeError: user.getFullName is not a function
-user.getAge();
-// runtime exception: Uncaught TypeError: user.getAge is not a function
-
-/**
-* With Serializable
-*/
-const user: User = new User().fromJSON(json);
-user.getFullName(); // works fine and returns a string
-user.getAge(); // works fine and returns a number
-
-// or
-const user: User = User.fromJSON(json);
-user.getFullName(); // works fine and returns a string
-user.getAge(); // works fine and returns a number
+const data = { firstName: "John", familyName: "Doe", birthdate: "1990-01-01" };
+const user = User.fromJSON(data);
+user.fromJSON({ address: { city: "London" } }); // Existing fields are preserved
+const copy = User.fromString(JSON.stringify(user));
+console.log(copy.getAge(), copy.address?.city);
 ```
 
 ## Standalone Functions
@@ -543,15 +551,18 @@ user.veryStrangePropertyName === json["very::strange::json:name"]; // true
 You can customize serialization behavior at three levels:
 
 ```typescript
-// Global settings
-Serializable.defaultSettings: SerializationSettings = { ...options };
+import { Serializable, SnakeCaseNamingStrategy, jsonObject, jsonProperty } from "ts-serializable";
 
-// By object settings
-@jsonObject(settings?: Partial<SerializationSettings>)
-class User extends Serializable { ...code }
+Serializable.defaultSettings.namingStrategy = new SnakeCaseNamingStrategy();
 
-// By method settings
-new User().fromJSON(json: object, settings?: Partial<SerializationSettings>);
+@jsonObject({ namingStrategy: null })
+class User extends Serializable {
+    @jsonProperty(String)
+    public firstName = "";
+}
+
+const user = User.fromJSON({ firstName: "John" });
+user.fromJSON({ first_name: "Jane" }, { namingStrategy: new SnakeCaseNamingStrategy() });
 ```
 
 An explicit `@jsonName` takes precedence over the operation's naming strategy, followed by class settings and global defaults. Omitting `namingStrategy` inherits the next setting. Passing `null` disables name conversion.
@@ -615,7 +626,8 @@ class UserProfile extends Serializable {
 const profile = new UserProfile();
 profile.name = "John Doe";
 profile.age = 30;
-profile.avatar = fileInput.files[0]; // File from <input type="file">
+const fileInput = document.querySelector<HTMLInputElement>('input[type="file"]');
+profile.avatar = fileInput?.files?.[0] ?? null;
 
 // Convert to FormData
 const formData = profile.toFormData();
@@ -911,7 +923,7 @@ console.log(team.members[0] instanceof User); // true
   fromJSON(product, jsonData);
 
   // With constructor
-  const product = fromJSON(Product, jsonData);
+   const anotherProduct = fromJSON(Product, jsonData);
   ```
 
 - **`toJSON(obj: Serializable | object): Record<string, unknown>`**

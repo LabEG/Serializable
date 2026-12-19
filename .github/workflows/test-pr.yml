@@ -11,7 +11,14 @@ permissions:
 
 jobs:
   test:
+    name: Test on Node.js ${{ matrix.node }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.x', '24.x', '26.x', 'latest']
+    env:
+      HUSKY: '0'
 
     steps:
       - name: Checkout repository
@@ -23,18 +30,37 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 'latest'
+          node-version: ${{ matrix.node }}
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run linter tests
-        run: npm run test
+      - name: Lint without modifying files
+        run: npm run lint
+
+      - name: Type-check sources and tests
+        run: npm run typecheck
+
+      - name: Build JavaScript and declarations
+        run: npm run build
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Inspect package contents
+        run: npm pack --dry-run
+
+      - name: Compile README examples and run Quick Start against the installed tarball
+        run: npm run test:package
+
+      - name: Report source coverage
+        if: matrix.node == 'latest'
+        run: npm run coverage
+
+      - name: Check that validation did not modify tracked files
+        run: git diff --exit-code HEAD
 
       - name: Check for security vulnerabilities
         run: npm audit --production
         continue-on-error: true
-
-      - name: Verify package can be built
-        run: npm pack --dry-run

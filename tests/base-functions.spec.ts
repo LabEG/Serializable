@@ -45,6 +45,12 @@ describe("Deserialization entry points", () => {
 });
 
 describe("Standalone toJSON", () => {
+    it("serializes a record without a prototype or constructor", () => {
+        const data = Object.create(null) as Record<string, string>;
+        data.name = "Ada";
+        assert.deepEqual(toJSON(data), { name: "Ada" });
+    });
+
     it("omits ignored fields and preserves the date and array references", () => {
         const user = new UserSimple();
         assert.strictEqual(fromJSON(user, source), user);

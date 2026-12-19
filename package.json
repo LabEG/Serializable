@@ -30,14 +30,18 @@
         ]
     },
     "scripts": {
-        "lint": "eslint --fix .",
+        "lint": "eslint .",
+        "lint:fix": "eslint --fix .",
+        "typecheck": "tsc --noEmit",
         "test": "node --import ./register-typescript.js --test --test-reporter=spec --test-reporter-destination=stdout \"tests/**/*.spec.ts\"",
-        "test:types": "npm run build && node --import ./register-typescript.js --test --test-reporter=spec \"tests/**/*.types.ts\"",
-        "test:regressions": "npm run test:types && node --import ./register-typescript.js --test --test-reporter=spec \"tests/**/*.regression.ts\"",
+        "test:types": "npm run build && npm run test:package",
+        "test:package": "node --import ./register-typescript.js --test --test-reporter=spec \"tests/**/*.types.ts\"",
+        "test:regressions": "npm run test:types && node --import ./register-typescript.js --test --test-reporter=spec tests/serialization-contracts.spec.ts",
         "test-watch": "node --watch --import ./register-typescript.js --test --test-reporter=spec --test-reporter-destination=stdout \"tests/**/*.spec.ts\"",
-        "coverage": "node --import ./register-typescript.js --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"tests/**/*.spec.ts\"",
+        "precoverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\"",
+        "coverage": "node --enable-source-maps --import ./register-typescript.js --test --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"tests/**/*.spec.ts\"",
         "build": "tsc --project tsconfig.build.json && node ./dist/index.js",
-        "prepublishOnly": "npm run lint && npm run build && npm run test",
+        "prepublishOnly": "npm run lint && npm run typecheck && npm run build && npm test && npm run test:package",
         "upgrade": "ncu -u && rimraf -v node_modules package-lock.json && npm install",
         "release": "cliff-jumper --name 'ts-serializable' --package-path '.' --no-skip-changelog --no-skip-tag",
         "prepare": "husky"

@@ -2,12 +2,12 @@ import { Serializable, jsonDataDeserializer } from "../classes/Serializable.js";
 import type { SerializationSettings } from "../models/SerializationSettings.js";
 
 /**
- * Deserializes JSON data into an existing object instance, populating its properties.
- * This function reads metadata from @jsonProperty decorators to determine property types
+ * Deserializes an object into a new or existing instance. For JSON text use `Serializable.fromString`.
+ * This function reads metadata from `@jsonProperty` decorators to determine property types
  * and performs appropriate type conversions. It supports both Serializable and plain object instances.
  *
  * @template T - The type of object being deserialized (extends Serializable or plain object)
- * @param {T} obj - The target object instance to populate with deserialized data
+ * @param obj - The target object or its zero-argument constructor
  * @param {object} json - The JSON object containing source data for deserialization
  * @param {Partial<SerializationSettings>} [settings] - Optional settings to customize deserialization behavior
  * @returns {T} The same object instance with properties populated from JSON
@@ -19,6 +19,9 @@ import type { SerializationSettings } from "../models/SerializationSettings.js";
  *
  * @example
  * ```typescript
+ * import "reflect-metadata";
+ * import { fromJSON, jsonProperty } from "ts-serializable";
+ *
  * class Product {
  *   @jsonProperty(String)
  *   title = "";

@@ -18,6 +18,9 @@ import { Serializable } from "../classes/Serializable.js";
  *
  * @example
  * ```typescript
+ * import "reflect-metadata";
+ * import { jsonIgnore, jsonProperty, toJSON } from "ts-serializable";
+ *
  * class User {
  *   @jsonProperty(String)
  *   firstName: string = "John";

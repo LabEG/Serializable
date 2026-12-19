@@ -14,6 +14,9 @@ import type { SerializationSettings } from "../models/SerializationSettings.js";
  * @class Serializable
  * @example
  * ```typescript
+ * import "reflect-metadata";
+ * import { Serializable, jsonProperty } from "ts-serializable";
+ *
  * class User extends Serializable {
  *   @jsonProperty(String)
  *   name = "";
@@ -113,7 +116,7 @@ export class Serializable {
         return jsonDataDeserializer.deserializeProperty(this, prop, acceptedTypes, jsonValue, settings);
     }
 
-    /** Override to collect errors or throw instead of logging the invalid value. */
+    /** Use `public override onWrongType(...)` to collect errors or throw instead of logging the invalid value. */
     public onWrongType (prop: string, message: string, jsonValue: unknown): void {
         logWrongType(this, prop, message, jsonValue);
     }

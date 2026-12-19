@@ -1,30 +1,44 @@
 import { assertCompiles, example } from "./ReadmeExample.js";
 import { it } from "node:test";
 
-it("README: the FormData example accepts File without a type cast", () => {
-    assertCompiles(`
-        declare const fileInput: { files: FileList };
-        ${example("### Basic Usage")}
-    `);
-});
+for (const heading of [
+    "### Basic Usage",
+    "## Advanced Usage",
+    "## Configuration Settings",
+    "## View Models and DTOs",
+    "**Usage with instance:**",
+    "toJSON Function:",
+    "Using Functions Together:"
+]) {
+    it(`README: ${heading} compiles as an independent module`, () => {
+        assertCompiles(example(heading));
+    });
+}
 
-it("Quick Start: static and instance fromString preserve the User type", () => {
+it("the installed package runs Quick Start and preserves the User type", () => {
     assertCompiles(`
         ${example("## Quick Start")}
         const text = JSON.stringify(json);
         const parsed: User = User.fromString(text);
         const updated: User = new User().fromString(text);
+        if (!(parsed instanceof User) || updated.getFullName() !== "John Doe" || parsed.toJSON().age !== 30) {
+            throw new Error("Unexpected Quick Start output");
+        }
+    `, true);
+});
+
+it("README: parsing JSON text returns a User with methods", () => {
+    assertCompiles(`
+        ${example("## Quick Start")}
+        function parse(jsonString: string) {
+            ${example("**With ts-serializable:**")}
+        }
     `);
 });
 
-it("a public onWrongType override can implement strict error handling", () => {
+it("README: StrictUser can override onWrongType", () => {
     assertCompiles(`
-        import { Serializable } from "ts-serializable";
-        class StrictUser extends Serializable {
-            public override onWrongType(prop: string, message: string, value: unknown): void {
-                throw new Error(prop + message);
-            }
-        }
+        ${example("### Error Handling")}
         StrictUser.fromString("{}");
     `);
 });
