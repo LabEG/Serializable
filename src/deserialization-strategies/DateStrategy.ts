@@ -21,22 +21,8 @@ export class DateStrategy implements IDeserializationStrategy {
             return NOT_MATCHED;
         }
 
-        // 0 year, 0 month, 0 days, 0 hours, 0 minutes, 0 seconds
-        let unicodeTime: number = new Date("0000-01-01T00:00:00.000").getTime();
-
-        if (typeof jsonValue === "string") {
-            unicodeTime = Date.parse(jsonValue);
-        } else if (jsonValue instanceof String) {
-            unicodeTime = Date.parse(String(jsonValue));
-        } else if (jsonValue instanceof Date) {
-            unicodeTime = jsonValue.getTime();
-        }
-
-        if (isNaN(unicodeTime)) { // Preserve invalid time
-            context.reportError("is an invalid date", jsonValue);
-        }
-
-        return new Date(unicodeTime);
+        const time = jsonValue instanceof Date ? jsonValue.getTime() : Date.parse(String(jsonValue));
+        return Number.isNaN(time) ? context.mismatch("is an invalid date") : new Date(time);
     }
 
 }

@@ -22,10 +22,12 @@ describe("Array fallback and unions", () => {
 
     it("keeps the previous array on an invalid update", () => {
         const readings = Readings.fromJSON({ values: [42] });
+        const { values } = readings;
         readings.fromJSON({ values: [1, "two"] });
 
+        assert.strictEqual(readings.values, values);
         assert.deepEqual(readings.values, [42]);
-        assert.lengthOf(readings.errors, 1);
+        assert.deepEqual(readings.errors, ["values"]);
     });
 
     it("tries the complete string array alternative without reporting failed numeric attempts", () => {
@@ -44,6 +46,15 @@ describe("Array fallback and unions", () => {
 });
 
 describe("Invalid dates", () => {
+    it("retries the original array as strings if a later item is not a date", () => {
+        const readings = new Readings();
+        const input = ["2026-01-02T03:04:05.000Z", "not a date"];
+        const result = readings.deserializeProperty("values", [[Date], [String]], input);
+
+        assert.deepEqual(result, ["2026-01-02T03:04:05.000Z", "not a date"]);
+        assert.isEmpty(readings.errors);
+    });
+
     it("falls through to String when Date cannot parse a string", () => {
         const readings = Readings.fromJSON({ timestamp: "not a date" });
 
@@ -127,15 +138,15 @@ describe("Serialization contracts", () => {
     });
 });
 
+@jsonObject({})
+class Profile extends Serializable {
+
+    @jsonProperty(String)
+    public firstName: string = "";
+
+}
+
 describe("Naming overrides", () => {
-    @jsonObject({})
-    class Profile extends Serializable {
-
-        @jsonProperty(String)
-        public firstName: string = "";
-
-    }
-
     it("inherits global naming when jsonObject has no namingStrategy", () => {
         const previous = Serializable.defaultSettings;
         try {
@@ -159,5 +170,22 @@ describe("Naming overrides", () => {
         const profile = NamedProfile.fromJSON(data, { namingStrategy: null });
 
         assert.strictEqual(profile.firstName, "Ada");
+    });
+
+    it("lets a class disable global naming while an operation can re-enable it", (context) => {
+        @jsonObject({ namingStrategy: null })
+        class DisabledNaming extends Profile {}
+
+        const previous = Serializable.defaultSettings.namingStrategy;
+        context.after(() => {
+            Serializable.defaultSettings.namingStrategy = previous;
+        });
+        const strategy = new SnakeCaseNamingStrategy();
+        Serializable.defaultSettings.namingStrategy = strategy;
+        const data = Object.fromEntries([["firstName", "Ada"], ["first_name", "Other"]]);
+        const profile = DisabledNaming.fromJSON(data);
+        assert.deepEqual(profile.toJSON(), { firstName: "Ada" });
+        assert.strictEqual(profile.toFormData().get("firstName"), "Ada");
+        assert.strictEqual(DisabledNaming.fromJSON(data, { namingStrategy: strategy }).firstName, "Other");
     });
 });

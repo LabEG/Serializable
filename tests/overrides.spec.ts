@@ -96,6 +96,18 @@ describe("Serializable overrides", () => {
     });
 });
 
+describe("Element overrides", () => {
+    it("reports an invalid array once at the field boundary, including through super", () => {
+        const label = Label.fromJSON({ otherNames: ["red"] });
+        const { otherNames } = label;
+        assert.throws(() => {
+            label.fromJSON({ otherNames: ["blue", 42] });
+        }, TypeError, "Label.otherNames is invalid");
+        assert.strictEqual(label.otherNames, otherNames);
+        assert.deepEqual(label.otherNames, ["red"]);
+    });
+});
+
 describe("Standalone functions", () => {
     it("preserves plain object fields named like library methods", () => {
         const data = { fromJSON: "value", onWrongType: 2, getJsonPropertyName: false };

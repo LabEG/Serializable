@@ -24,6 +24,10 @@ export const defineObjectSettings = (target: object, settings: Partial<Serializa
     Reflect.defineMetadata(objectKey, settings, target);
 };
 
-export const getObjectSettings = (target: object): Partial<SerializationSettings> | undefined => (
-    Reflect.getMetadata(objectKey, target.constructor) as Partial<SerializationSettings> | undefined
-);
+export const getObjectSettings = (target: object): Partial<SerializationSettings> | undefined => {
+    const prototype = Reflect.getPrototypeOf(target);
+    if (prototype === null || typeof prototype.constructor !== "function") {
+        return void 0;
+    }
+    return Reflect.getMetadata(objectKey, prototype.constructor) as Partial<SerializationSettings> | undefined;
+};

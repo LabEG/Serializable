@@ -18,11 +18,18 @@ export class ArrayStrategy implements IDeserializationStrategy {
             return NOT_MATCHED;
         }
 
-        if (acceptedType[0] === void 0) {
-            context.reportError("invalid type", jsonValue);
+        if (acceptedType.length === 0) {
+            return context.mismatch("invalid type");
         }
 
-        return jsonValue.map((value: unknown, index) => context.deserializeElement(index, acceptedType, value));
+        const result: unknown[] = [];
+        for (const [index, value] of jsonValue.entries()) {
+            result[index] = context.deserializeElement(index, acceptedType, value);
+            if (result[index] === NOT_MATCHED) {
+                return NOT_MATCHED;
+            }
+        }
+        return result;
     }
 
 }

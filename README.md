@@ -196,6 +196,13 @@ public address: Address = new Address();
 public middleName?: string = void 0;
 ```
 
+Types are tried in declaration order. If no alternative matches, the property keeps its current value and `onWrongType` is called once.
+
+- `@jsonProperty([Number], [String])` accepts an array of numbers or an array of strings. Use `@jsonProperty([Number, String])` to allow both types in the same array.
+- `@jsonProperty(Date, String)` converts valid dates and keeps other strings unchanged. An invalid `Date` instance is not a valid match for `Date`.
+- `@jsonProperty(Object)` copies a plain record and its nested data using `structuredClone`. Declare `null` or an array separately, for example `@jsonProperty(Object, [Object], null)`.
+- Use a zero-argument constructor for models populated from JSON. For types such as `File`, pass an existing instance instead.
+
 ### @jsonIgnore
 
 Excludes a property from serialization.
@@ -547,6 +554,8 @@ class User extends Serializable { ...code }
 new User().fromJSON(json: object, settings?: Partial<SerializationSettings>);
 ```
 
+An explicit `@jsonName` takes precedence over the operation's naming strategy, followed by class settings and global defaults. Omitting `namingStrategy` inherits the next setting. Passing `null` disables name conversion.
+
 Supported settings:
 
 - **namingStrategy**, INamingStrategy, default null - property name conversion strategies.
@@ -766,10 +775,11 @@ The FormData conversion handles different types intelligently:
 |------|------------|
 | `string`, `number`, `boolean` | Converted to string |
 | `File` | Added as-is (native File object) |
-| `Date` | Converted to ISO string |
+| `Date` | Valid dates become ISO strings; invalid dates are skipped |
 | `null` | Skipped (not added to FormData) |
 | `undefined` | Skipped (not added to FormData) |
-| `Array` | Items added with `[index]` notation |
+| Flat array of scalar values, dates or files | One entry per item under the same key, e.g. `tags` |
+| Array of objects or nested arrays | Indexed paths, e.g. `items[0].id` or `rows[0][1]` |
 | `Object` | Properties added with dot notation |
 
 **Note:** All decorators (`@jsonIgnore`, `@jsonName`, naming strategies) are respected during FormData conversion.

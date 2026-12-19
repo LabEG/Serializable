@@ -34,7 +34,9 @@ export interface IDeserializationContext {
     readonly settings?: Partial<SerializationSettings>;
     readonly deserializeElement: (index: number, types: AcceptedTypes[], value: unknown) => unknown;
     readonly deserializeObject: (target: object, json: object) => object;
-    readonly reportError: (message: string, value: unknown) => void;
+
+    /** Save a diagnostic for use only if all alternatives fail. */
+    readonly mismatch: (message: string) => typeof NOT_MATCHED;
 
 }
 

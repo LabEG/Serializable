@@ -25,6 +25,7 @@ interface IField {
     readonly prop: string;
     readonly path: string;
     readonly settings?: Settings;
+    readonly isElement?: boolean;
 }
 
 /** Matching has no implicit fallback: both null and undefined can be successful results. */
@@ -51,14 +52,14 @@ export class JsonDataDeserializer {
 
     private readonly model: IModelConstructor;
 
-    private readonly overridePaths = new WeakMap<object, string>();
+    private readonly overrides = new WeakMap<object, IField>();
 
     public constructor (model: IModelConstructor) {
         this.model = model;
     }
 
     // eslint-disable-next-line @typescript-eslint/max-params
-    public deserialize<T extends object> (target: T, json: unknown, settings?: Settings, path = this.overridePaths.get(target) ?? ""): T {
+    public deserialize<T extends object> (target: T, json: unknown, settings?: Settings, path = this.overrides.get(target)?.path ?? ""): T {
         if (json === null || Array.isArray(json) || typeof json !== "object") {
             this.report(target, String(json), "is not an object", json);
             return target;
@@ -72,8 +73,9 @@ export class JsonDataDeserializer {
 
     // eslint-disable-next-line @typescript-eslint/max-params
     public deserializeProperty (target: object, prop: string, types: AcceptedTypes[], value: unknown, settings?: Settings): unknown {
-        const path = this.overridePaths.get(target) ?? prop;
-        return this.convert({ target, prop, settings, path }, types, value);
+        const current = this.overrides.get(target);
+        const field = current?.target === target && current.prop === prop ? current : { target, prop, path: prop };
+        return this.convert({ ...field, settings }, types, value);
     }
 
     private populateField (field: IField, json: object): void {
@@ -93,48 +95,56 @@ export class JsonDataDeserializer {
 
     private convert (field: IField, types: AcceptedTypes[], value: unknown): unknown {
         const { target, prop, path, settings } = field;
+        let message = "is invalid";
         const context: IDeserializationContext = {
             path,
             settings,
-            deserializeElement: (index, itemTypes, item) => this.read({ ...field, path: `${path}[${String(index)}]` }, itemTypes, item),
+            deserializeElement: (index, itemTypes, item) => {
+                const element = { ...field, path: `${path}[${String(index)}]`, isElement: true };
+                return this.read(element, itemTypes, item);
+            },
             deserializeObject: (child, json) => this.readObject(child, json, field),
-            reportError: (message, invalid) => this.report(target, prop, message, invalid)
+            mismatch: (reason) => {
+                message = reason;
+                return NOT_MATCHED;
+            }
         };
         const result = tryDeserializeValue(types, value, context);
-        if (result !== NOT_MATCHED) {
+        // Only the owning field can fall back. An element miss rejects its entire array candidate.
+        if (result !== NOT_MATCHED || field.isElement === true) {
             return result;
         }
 
-        context.reportError("is invalid", value);
+        this.report(target, prop, message, value);
         return Reflect.get(target, prop);
     }
 
     private read (field: IField, types: AcceptedTypes[], value: unknown): unknown {
         const { target, prop, settings } = field;
         if (target instanceof this.model && target.deserializeProperty !== this.model.prototype.deserializeProperty) {
-            return this.withPath(target, field.path, () => target.deserializeProperty(prop, types, value, settings));
+            return this.withField(target, field, () => target.deserializeProperty(prop, types, value, settings));
         }
         return this.convert(field, types, value);
     }
 
     private readObject (target: object, json: object, field: IField): object {
         if (target instanceof this.model && target.fromJSON !== this.model.prototype.fromJSON) {
-            return this.withPath(target, field.path, () => target.fromJSON(json, field.settings));
+            return this.withField(target, field, () => target.fromJSON(json, field.settings));
         }
         return this.deserialize(target, json, field.settings, field.path);
     }
 
-    // Keep the path across synchronous calls to super without changing the public hook signatures.
-    private withPath<T> (target: object, path: string, call: () => T): T {
-        const previous = this.overridePaths.get(target);
-        this.overridePaths.set(target, path);
+    // Keep the path and element scope across calls to super without changing the public hooks.
+    private withField<T> (target: object, field: IField, call: () => T): T {
+        const previous = this.overrides.get(target);
+        this.overrides.set(target, field);
         try {
             return call();
         } finally {
             if (previous === void 0) {
-                this.overridePaths.delete(target);
+                this.overrides.delete(target);
             } else {
-                this.overridePaths.set(target, previous);
+                this.overrides.set(target, previous);
             }
         }
     }

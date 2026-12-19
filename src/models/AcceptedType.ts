@@ -1,5 +1,11 @@
 /* eslint-disable @typescript-eslint/no-invalid-void-type */
 
+/** Models the deserializer can populate from a JSON object. */
+export type ModelConstructor = new () => object;
+
+/** A class token for instanceof checks, not permission to call its constructor. */
+export type InstanceConstructor = abstract new (...args: never[]) => object;
+
 /**
  * Type definition for accepted types in serialization and deserialization.
  */
@@ -12,7 +18,8 @@ export type AcceptedType =
 
     // Extended deserialization
     SymbolConstructor |
-    (new (...args: unknown[]) => object) |
+    ModelConstructor |
+    InstanceConstructor |
     null |
     void;
 // Add ArrayBufferConstructor, MapConstructor, RegExpConstructor, and many others...

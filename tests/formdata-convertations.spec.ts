@@ -8,6 +8,35 @@ import { Serializable } from "../src/classes/Serializable.js";
 import { assert } from "chai";
 import { jsonProperty } from "../src/decorators/JsonProperty.js";
 
+describe("FormData array keys and missing values", () => {
+    it("keeps full indices in scalar matrices, including positions after missing elements", () => {
+        const grid = Object.assign(new Serializable(), {
+            cells: [[0, null, 2], [void 0, 4]],
+            tags: ["a", void 0, "b"]
+        });
+        const form = grid.toFormData("data");
+        assert.deepEqual([...form.entries()], [
+            ["data.cells[0][0]", "0"],
+            ["data.cells[0][2]", "2"],
+            ["data.cells[1][1]", "4"],
+            ["data.tags", "a"],
+            ["data.tags", "b"]
+        ]);
+    });
+
+    it("omits invalid dates while keeping valid dates and files under repeated keys", () => {
+        const invalid = new Date(Number.NaN);
+        const upload = Object.assign(new Serializable(), {
+            invalid,
+            timestamps: [new Date(0), invalid, new Date(1)],
+            files: [new File(["A"], "a.txt"), new File(["B"], "b.txt")]
+        });
+        const form = upload.toFormData();
+        assert.isFalse(form.has("invalid"));
+        assert.deepEqual(form.getAll("timestamps"), [new Date(0).toISOString(), new Date(1).toISOString()]);
+        assert.deepEqual(form.getAll("files"), upload.files);
+    });
+});
 
 describe("FormData convertation", () => {
     it("class can be converted to FormData", async () => {

@@ -10,7 +10,8 @@ import type { AcceptedTypes } from "../models/AcceptedType.js";
 export class InstanceStrategy implements IDeserializationStrategy {
 
     public isApplicable (acceptedType: AcceptedTypes): boolean {
-        return isClassConstructor(acceptedType);
+        // Do not bypass date validation or the plain-object copy policy via instanceof.
+        return isClassConstructor(acceptedType) && acceptedType !== Date && acceptedType !== Object;
     }
 
     public deserialize (acceptedType: AcceptedTypes, jsonValue: unknown): unknown {

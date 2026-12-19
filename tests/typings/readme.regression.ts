@@ -16,10 +16,3 @@ it("README: StrictUser can override onWrongType", () => {
         ${example("### Error Handling")}
     `);
 });
-
-it("README: the FormData example accepts File without a type cast", () => {
-    assertCompiles(`
-        declare const fileInput: { files: FileList };
-        ${example("### Basic Usage")}
-    `);
-});

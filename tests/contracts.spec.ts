@@ -62,6 +62,26 @@ describe("Nested plain classes", () => {
             ["contacts[1].label", "Sam"]
         ]);
     });
+
+    it("transforms only affected branches in nested arrays without changing the model", () => {
+        const directory = Directory.fromJSON(directoryData);
+        const matrix = [[directory.primary], [directory.contacts[0]]];
+        const labels = ["unchanged"];
+        const result = toJSON({ container: { matrix }, labels });
+
+        assert.deepEqual(result.container, { matrix: [[directoryData.primary], [directoryData.contacts[0]]] });
+        assert.strictEqual(result.labels, labels);
+        assert.strictEqual(matrix[0][0], directory.primary);
+        assert.isTrue(directory.primary.localOnly);
+        assert.strictEqual(directory.primary.displayName, "Ada");
+    });
+
+    it("reuses the transformed version when the same object occurs more than once", () => {
+        const contact = new Contact();
+        const result = toJSON({ primary: contact, secondary: contact });
+        assert.deepEqual(result.primary, { label: "" });
+        assert.strictEqual(result.primary, result.secondary);
+    });
 });
 
 @jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })

@@ -6,10 +6,10 @@ export type PropertyNameResolver = (target: object, key: string) => string;
 export const serializableEntries = function *serializableEntries (
     target: object,
     nameOf: PropertyNameResolver
-): Generator<[string, unknown]> {
+): Generator<[name: string, value: unknown, originalName: string]> {
     for (const key of Object.getOwnPropertyNames(target)) {
         if (jsonIgnore.get(target, key) !== true) {
-            yield [nameOf(target, key), Reflect.get(target, key)];
+            yield [nameOf(target, key), Reflect.get(target, key), key];
         }
     }
 };

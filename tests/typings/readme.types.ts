@@ -1,6 +1,13 @@
 import { assertCompiles, example } from "./ReadmeExample.js";
 import { it } from "node:test";
 
+it("README: the FormData example accepts File without a type cast", () => {
+    assertCompiles(`
+        declare const fileInput: { files: FileList };
+        ${example("### Basic Usage")}
+    `);
+});
+
 it("Quick Start: static and instance fromString preserve the User type", () => {
     assertCompiles(`
         ${example("## Quick Start")}

@@ -3,7 +3,6 @@
 void import("reflect-metadata"); // Polyfill
 import { type IDeserializationContext, NOT_MATCHED } from "../src/deserialization-strategies/IDeserializationStrategy.js";
 import { describe, it } from "node:test";
-import type { AcceptedTypes } from "../src/models/AcceptedType.js";
 import { Serializable } from "../src/classes/Serializable.js";
 import { assert } from "chai";
 import { jsonProperty } from "../src/decorators/JsonProperty.js";
@@ -31,7 +30,7 @@ describe("Matching before fallback", () => {
             path: "prop",
             deserializeElement: unexpected,
             deserializeObject: unexpected,
-            reportError: unexpected
+            mismatch: unexpected
         };
 
         assert.strictEqual(tryDeserializeValue([String, Number], false, context), NOT_MATCHED);
@@ -56,35 +55,39 @@ describe("Deserialization strategies", () => {
         assert.strictEqual(new Holder().deserializeProperty("prop", [Number], "42"), "default");
     });
 
-    it("Object accepts any object, including null, arrays and functions", () => {
-        assert.deepEqual(new Holder().deserializeProperty("prop", [Object], null), {});
-        assert.isTrue(Array.isArray(new Holder().deserializeProperty("prop", [Object], [1])));
-        assert.isFunction(new Holder().deserializeProperty("prop", [Object], (): number => 1));
+    it("Object accepts plain records; null and arrays need an explicit alternative", () => {
+        const holder = new Holder();
+        assert.strictEqual(holder.deserializeProperty("prop", [Object], null), "default");
+        assert.strictEqual(holder.deserializeProperty("prop", [Object], [1]), "default");
+        assert.strictEqual(holder.deserializeProperty("prop", [Object], (): number => 1), "default");
+        assert.isNull(holder.deserializeProperty("prop", [Object, null], null));
+        assert.deepEqual(holder.deserializeProperty("prop", [Object, [Number]], [1]), [1]);
+        assert.lengthOf(holder.errors, 3);
     });
 
-    it("invalid date is reported but still returned", () => {
+    it("invalid dates are reported once and leave the field unchanged", () => {
         const holder = new Holder();
-        const value = holder.deserializeProperty("prop", [Date], "not a date") as Date;
+        const value = holder.deserializeProperty("prop", [Date], "not a date");
 
-        assert.instanceOf(value, Date);
-        assert.isTrue(Number.isNaN(value.getTime()));
+        assert.strictEqual(value, "default");
         assert.deepEqual(holder.errors, ["prop is an invalid date"]);
     });
 
-    it("every element of an array is processed by the type of the array", () => {
+    it("accepts mixed elements only when the union is inside the array declaration", () => {
         const holder = new Holder();
-        const value = holder.deserializeProperty("prop", [[String]], ["a", 1, "b"]);
+        const mixed = ["a", 1, "b"];
 
-        assert.deepEqual(value, ["a", "default", "b"]);
+        assert.deepEqual(holder.deserializeProperty("prop", [[String, Number]], mixed), mixed);
+        assert.strictEqual(holder.deserializeProperty("prop", [[String], [Number]], mixed), "default");
         assert.deepEqual(holder.errors, ["prop is invalid"]);
     });
 
-    it("array without a type is reported and keeps the default value for every element", () => {
+    it("an empty array declaration is rejected once rather than once per element", () => {
         const holder = new Holder();
         const value = holder.deserializeProperty("prop", [[]], ["a", 1, "b"]);
 
-        assert.deepEqual(value, ["default", "default", "default"]);
-        assert.deepEqual(holder.errors, ["prop invalid type", "prop is invalid", "prop is invalid", "prop is invalid"]);
+        assert.strictEqual(value, "default");
+        assert.deepEqual(holder.errors, ["prop invalid type"]);
     });
 
     it("the first accepted type that matches the value wins", () => {
@@ -128,11 +131,29 @@ describe("Deserialization strategies", () => {
     it("built-in classes are not created from objects, their instances are returned as is", () => {
         const holder = new Holder();
         const file = new File(["a"], "a.txt");
-        const acceptedTypes: AcceptedTypes = [File as unknown as AcceptedTypes];
-
-        assert.strictEqual(holder.deserializeProperty("prop", acceptedTypes, file), file);
-        assert.strictEqual(holder.deserializeProperty("prop", acceptedTypes, {}), "default");
+        assert.strictEqual(holder.deserializeProperty("prop", [File], file), file);
+        assert.strictEqual(holder.deserializeProperty("prop", [File], {}), "default");
         assert.strictEqual(holder.deserializeProperty("prop", [String], {}), "default");
         assert.deepEqual(holder.errors, ["prop is invalid", "prop is invalid"]);
+    });
+});
+
+describe("Instance-only constructors", () => {
+    it("never calls a constructor requiring arguments when given a plain object", () => {
+        class Token {
+
+            public readonly id: number;
+
+            public constructor (id: number) {
+                this.id = id;
+            }
+
+        }
+
+        const token = new Token(7);
+        const holder = new Holder();
+        assert.strictEqual(holder.deserializeProperty("prop", [Token], token), token);
+        assert.strictEqual(holder.deserializeProperty("prop", [Token], { id: 8 }), "default");
+        assert.deepEqual(holder.errors, ["prop is invalid"]);
     });
 });

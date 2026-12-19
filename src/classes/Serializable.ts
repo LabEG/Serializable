@@ -123,7 +123,7 @@ export class Serializable {
         return resolvePropertyName(this, property, settings);
     }
 
-    /** Return a shallow object with transformed names and ignored fields omitted. */
+    /** Apply names and exclusions to this model and nested objects without their own JSON hooks. */
     public toJSON (): Record<string, unknown> {
         return new JsonDataSerializer(Serializable.nameOf).serialize(this);
     }

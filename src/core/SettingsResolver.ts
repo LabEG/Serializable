@@ -9,7 +9,13 @@ export const resolvePropertyName = (target: object, property: string, settings?:
         return explicit;
     }
 
-    // A class-level settings object currently replaces, rather than merges with, the defaults.
-    const strategy = settings?.namingStrategy ?? (getObjectSettings(target) ?? defaults.settings).namingStrategy;
+    // Only undefined inherits. An explicit null disables the lower-priority strategies.
+    let strategy = settings?.namingStrategy;
+    if (strategy === void 0) {
+        strategy = getObjectSettings(target)?.namingStrategy;
+    }
+    if (strategy === void 0) {
+        strategy = defaults.settings.namingStrategy;
+    }
     return strategy?.toJsonName(property) ?? property;
 };

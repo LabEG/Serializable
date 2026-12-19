@@ -1,5 +1,7 @@
 import { type PropertyNameResolver, serializableEntries } from "./SerializableEntries.js";
 
+const isFile = (value: unknown): value is File => typeof File !== "undefined" && value instanceof File;
+
 export class FormDataSerializer {
 
     private readonly form: FormData;
@@ -18,31 +20,36 @@ export class FormDataSerializer {
         return this.form;
     }
 
-    private appendArray (name: string, values: readonly unknown[]): void {
+    private appendArray (name: string, values: readonly unknown[], nested: boolean): void {
         for (const [index, value] of values.entries()) {
-            this.appendValue(name, value, index);
+            // Repeat keys for flat scalar arrays, but retain every dimension of a nested array.
+            const indexed = nested || (typeof value === "object" && !(value instanceof Date) && !isFile(value));
+            this.appendValue(indexed ? `${name}[${String(index)}]` : name, value, true);
         }
     }
 
-    private appendValue (name: string, value: unknown, index?: number): void {
-        if (value === null) {
+    private appendValue (name: string, value: unknown, inArray = false): void {
+        if (value === null || value === void 0) {
             return;
         }
         if (Array.isArray(value)) {
-            this.appendArray(name, value);
-        } else if (value instanceof File || value instanceof Date || typeof value !== "object") {
+            this.appendArray(name, value, inArray);
+        } else if (isFile(value) || value instanceof Date || typeof value !== "object") {
             this.appendField(name, value);
         } else {
-            // Only object elements use indices. Scalar values repeat the same field name.
-            this.serialize(value, index === void 0 ? name : `${name}[${String(index)}]`);
+            this.serialize(value, name);
         }
     }
 
     private appendField (name: string, value: unknown): void {
-        if (value instanceof File) {
+        if (isFile(value)) {
             this.form.append(name, value);
+        } else if (value instanceof Date) {
+            if (Number.isFinite(value.getTime())) {
+                this.form.append(name, value.toISOString());
+            }
         } else {
-            this.form.append(name, value instanceof Date ? value.toISOString() : String(value));
+            this.form.append(name, String(value));
         }
     }
 

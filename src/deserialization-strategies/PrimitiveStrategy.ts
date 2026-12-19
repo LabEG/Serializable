@@ -4,6 +4,25 @@
 import { type IDeserializationStrategy, NOT_MATCHED } from "./IDeserializationStrategy.js";
 import type { AcceptedTypes } from "../models/AcceptedType.js";
 
+// Arrays and null require their own declaration at the property boundary.
+const copyObject = (value: unknown): unknown => {
+    if (value === null || typeof value !== "object") {
+        return NOT_MATCHED;
+    }
+    const prototype: unknown = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) {
+        return NOT_MATCHED;
+    }
+    try {
+        return structuredClone(value);
+    } catch (error) {
+        if (error instanceof DOMException && error.name === "DataCloneError") {
+            return NOT_MATCHED;
+        }
+        throw error;
+    }
+};
+
 /**
  * Strategy for the Boolean, Number, String and Object accepted types.
  */
@@ -15,7 +34,7 @@ export class PrimitiveStrategy implements IDeserializationStrategy {
 
     public deserialize (acceptedType: AcceptedTypes, jsonValue: unknown): unknown {
         if (acceptedType === Boolean && (typeof jsonValue === "boolean" || jsonValue instanceof Boolean)) {
-            return Boolean(jsonValue);
+            return jsonValue.valueOf();
         }
 
         if (acceptedType === Number && (typeof jsonValue === "number" || jsonValue instanceof Number)) {
@@ -26,12 +45,7 @@ export class PrimitiveStrategy implements IDeserializationStrategy {
             return String(jsonValue);
         }
 
-        // Any object, including null and arrays, is accepted
-        if (acceptedType === Object && typeof jsonValue === "object") {
-            return Object(jsonValue);
-        }
-
-        return NOT_MATCHED;
+        return acceptedType === Object ? copyObject(jsonValue) : NOT_MATCHED;
     }
 
 }

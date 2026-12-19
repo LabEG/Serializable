@@ -1,6 +1,5 @@
 void import("reflect-metadata"); // Polyfill
 import { describe, it } from "node:test";
-import type { AcceptedTypes } from "../src/models/AcceptedType.js";
 import type { User as IUser } from "./models/User.js";
 import { Serializable } from "../src/classes/Serializable.js";
 import { assert } from "chai";
@@ -28,7 +27,7 @@ describe("Decorators", () => {
             @jsonProperty(Number)
             public age: number = 0;
 
-            @jsonProperty(File as unknown as AcceptedTypes, null)
+            @jsonProperty(File, null)
             public avatar: File | null = null;
 
             public errors: string[] = [];
