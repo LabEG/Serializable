@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [5.0.0] - 2026-12-19
+
+### 🚀 Features
+
+- [**breaking**] Refactor the internal structure of Serializable to simplify working with it
+
+### 🚜 Refactor
+
+- Replace the if/else chain of deserializeProperty with strategies
+
+### ⚙️ Miscellaneous Tasks
+
+- *(deps)* Bump github/codeql-action from 4.39.5 to 4.39.6 (#91)
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
 ## [4.6.0] - 2026-12-06
 
 ### 🚀 Features
