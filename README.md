@@ -32,8 +32,11 @@ Powerful and flexible TypeScript/JavaScript library for serialization and deseri
     - [Type Safety](#type-safety)
     - [Default Values](#default-values)
     - [Error Handling](#error-handling)
+    - [Structured errors](#structured-errors)
   - [Decorators](#decorators)
     - [@jsonProperty](#jsonproperty)
+    - [@jsonConverter](#jsonconverter)
+    - [@jsonLazyType](#jsonlazytype)
     - [@jsonIgnore](#jsonignore)
     - [@jsonName](#jsonname)
     - [@jsonObject](#jsonobject)
@@ -41,6 +44,7 @@ Powerful and flexible TypeScript/JavaScript library for serialization and deseri
   - [Standalone Functions](#standalone-functions)
   - [Naming Strategies](#naming-strategies)
   - [Configuration Settings](#configuration-settings)
+    - [Output options](#output-options)
   - [View Models and DTOs](#view-models-and-dtos)
   - [FormData Conversion](#formdata-conversion)
     - [Standalone classToFormData](#standalone-classtoformdata)
@@ -175,20 +179,60 @@ Always provide default values for properties decorated with `@jsonProperty`. Thi
 
 ### Error Handling
 
-By default, the library logs type mismatches and keeps the current property value. For stricter behavior, override the public `onWrongType` method. Malformed JSON passed to `fromString` throws a `SyntaxError` before type checking.
+`fromJSON` returns the model. Set `errorHandling` on a call, on the root class with `@jsonObject`, or on `Serializable.defaultSettings` (in that order of precedence). The selected policy applies to the whole input, including nested classes and arrays. It also applies to the standalone `fromJSON` function and to decoded input in `fromString`.
+
+| `ErrorHandling` | On invalid input |
+| --- | --- |
+| `Ignore` | Keep the previous field value and continue silently. |
+| `Warning` (default) | Keep the previous value and call `onError` if configured, otherwise use `console.warn`. |
+| `ThrowAggregate` | Process the remaining fields, then throw one native `AggregateError` containing `DeserializationError` instances, even for a single error. |
+
+Only `Warning` calls `onError(error: DeserializationError)`. It replaces the former `onWrongType` method and works with plain classes too. A per-call handler takes precedence over `@jsonObject({ onError })`, then `Serializable.defaultSettings.onError`. Nested models inherit the containing model's handler unless they specify their own. `logLevel` filters console output only. If the callback throws, the exception propagates immediately.
 
 ```typescript
-import { Serializable, jsonProperty } from "ts-serializable";
+import { DeserializationError, Serializable, jsonProperty } from "ts-serializable";
 
-class StrictUser extends Serializable {
+class User extends Serializable {
     @jsonProperty(String)
-    public name: string = '';
+    public name = "";
+}
 
-    public override onWrongType(prop: string, message: string, _value: unknown): never {
-        throw new Error(`Invalid property "${prop}": ${message}`);
+const warnings: DeserializationError[] = [];
+const user = User.fromJSON({ name: 42 }, {
+    onError: error => warnings.push(error)
+});
+console.log(user.name, warnings[0].path, warnings[0].actualType); // "", "name", "number"
+```
+
+### Structured errors
+
+Paths use model property names and zero-based indices, for example `users[2].addresses[0].zipCode`. An invalid root is reported at `$`. In aggregate mode a typed array reports each invalid element. If no whole-array alternative matches a union such as `number[] | string[]`, the field is reported once. A successful alternative discards earlier mismatches.
+
+```typescript
+import { DeserializationError, ErrorHandling, Serializable, jsonProperty } from "ts-serializable";
+
+class Order extends Serializable {
+    @jsonProperty([Number]) prices: number[] = [];
+    @jsonProperty(String) name = "";
+}
+const input = { prices: [10, "invalid"], name: false };
+const order = Order.fromJSON(input, { errorHandling: ErrorHandling.Ignore });
+console.log(order.prices, order.name); // [], ""
+try {
+    Order.fromJSON(input, { errorHandling: ErrorHandling.ThrowAggregate });
+} catch (error) {
+    if (!(error instanceof AggregateError)) throw error;
+    for (const issue of error.errors) {
+        if (issue instanceof DeserializationError) {
+            console.log(issue.path, issue.expectedTypes, issue.actualType);
+            // prices[1], ["Number"], string
+            // name, ["String"], boolean
+        }
     }
 }
 ```
+
+Updates are not transactional: valid fields on an existing instance are applied even if the operation ends with an `AggregateError`. The policy covers type mismatches, input converter failures and any unknown keys or cycles configured as errors. Malformed text passed to `fromString` still throws `SyntaxError`. Exceptions from constructors, getters or user overrides are not swallowed.
 
 ## Decorators
 
@@ -224,12 +268,57 @@ public address: Address = new Address();
 public middleName?: string = void 0;
 ```
 
-Types are tried in declaration order. The first match wins, including `null` or `undefined` if explicitly declared. For example `@jsonProperty(String, Date)` keeps even a valid ISO string as a string. Class matching is not structural validation: the first constructible model can accept an object even if the input lacks its fields. If no alternative matches, the property keeps its current value and `onWrongType` is called once for the property.
+Types are tried in declaration order. The first match wins, including `null` or `undefined` if explicitly declared. For example `@jsonProperty(String, Date)` keeps even a valid ISO string as a string. Class matching is not structural validation: the first constructible model can accept an object even if the input lacks its fields. If no alternative matches, the property keeps its current value and the [error handling policy](#error-handling) applies.
 
 - `@jsonProperty([Number], [String])` accepts an array of numbers or an array of strings. Use `@jsonProperty([Number, String])` to allow both types in the same array.
 - `@jsonProperty(Date, String)` converts valid dates and keeps other strings unchanged. An invalid `Date` instance is not a valid match for `Date`.
 - `@jsonProperty(Object)` copies a plain record and its nested data using `structuredClone`. Declare `null` or an array separately, for example `@jsonProperty(Object, [Object], null)`.
 - Use a zero-argument constructor for models populated from JSON. For types such as `File`, pass an existing instance instead.
+
+### @jsonConverter
+
+A converter handles both directions for a whole field, including JSON and FormData output. It replaces the regular type strategies for that field. Use it alone or together with `@jsonName`. Validate the input in `deserialize` and throw to reject it. Exceptions from `serialize` propagate to the caller.
+
+```typescript
+import {
+    Serializable, jsonConverter, type JsonConverter, bigIntConverter, mapConverter, setConverter, urlConverter
+} from "ts-serializable";
+
+const cents: JsonConverter<number, number> = {
+    serialize: amount => Math.round(amount * 100),
+    deserialize: value => {
+        if (typeof value !== "number" || !Number.isSafeInteger(value)) throw new TypeError("expected integer cents");
+        return value / 100;
+    }
+};
+class Product extends Serializable {
+    @jsonConverter(cents) price = 0;
+    @jsonConverter(bigIntConverter) id = 0n;
+    @jsonConverter(mapConverter) sizes = new Map<string, number>();
+    @jsonConverter(setConverter) tags = new Set<string>();
+    @jsonConverter(urlConverter) url = new URL("https://example.org/");
+}
+const product = Product.fromJSON({ price: 250, id: "9007199254740993", sizes: [["M", 5]], tags: ["sale"] });
+console.log(product.price, product.toJSON().id); // 2.5, "9007199254740993"
+```
+
+`bigIntConverter` uses decimal strings and `urlConverter` uses absolute URLs. `mapConverter` expects an array of pairs, and `setConverter` expects an array. They check the container shape but do not validate or coerce element types. Use a custom converter when elements need their own validation.
+
+### @jsonLazyType
+
+Supply a factory to defer a class reference until the field is read. Return a constructor for a single child or `[Child]` for an array. Additional arguments are alternatives, for example `@jsonLazyType(() => Parent, null)`. With legacy metadata emission, use a union or interface annotation for a forward reference so TypeScript does not eagerly emit the class as `design:type`.
+
+```typescript
+import { ReferenceLoopHandling, Serializable, jsonLazyType } from "ts-serializable";
+
+class Category extends Serializable {
+    @jsonLazyType(() => [Category]) children: Category[] = [];
+}
+const category = Category.fromJSON({ children: [{}] });
+category.children.push(category);
+const tree = category.toJSON({ referenceLoopHandling: ReferenceLoopHandling.Ignore });
+console.log(tree); // { children: [{ children: [] }] }
+```
 
 ### @jsonIgnore
 
@@ -347,7 +436,7 @@ console.log(copy.getAge(), copy.address?.city);
 
 ### Partial updates
 
-`User.fromJSON(data)` starts with fresh defaults. `user.fromJSON(patch)` mutates and returns the same instance. Only initialized, enumerable own fields with `@jsonProperty` are populated. Unknown keys and absent fields are ignored. If both the mapped JSON name and the original property name are present, the mapped name wins. An explicit `undefined` or `null` is a supplied value, not an absent field.
+`User.fromJSON(data)` starts with fresh defaults. `user.fromJSON(patch)` mutates and returns the same instance. Only initialized, enumerable own fields with `@jsonProperty`, `@jsonConverter` or `@jsonLazyType` are populated. Unknown keys and absent fields are ignored by default. If both the mapped JSON name and the original property name are present, the mapped name wins. An explicit `undefined` or `null` is a supplied value, not an absent field.
 
 Updates replace supplied arrays and nested models rather than merging their elements or fields. A new nested model starts with its own defaults. The operation is not transactional: if a custom handler throws, previously assigned properties are not rolled back. `@jsonIgnore` controls output, not whether a decorated input field can be updated.
 
@@ -583,15 +672,50 @@ user.fromJSON({ first_name: "Jane" }, { namingStrategy: new SnakeCaseNamingStrat
 
 An explicit `@jsonName` takes precedence over the operation's naming strategy, followed by class settings and global defaults. Omitting `namingStrategy` inherits the next setting. Passing `null` disables name conversion.
 
-Supported settings:
+Operation settings apply to nested models too. Each model resolves its own `@jsonObject` settings before falling back to `Serializable.defaultSettings`.
 
-- **namingStrategy**, INamingStrategy, default null - property name conversion strategies.
-- **dateFormatHandling**, enum, default IsoDateFormat - ...coming soon.
-- **missingMemberHandling**, enum, default Ignore - ...coming soon.
-- **referenceLoopHandling**, enum, default Serialize - ...coming soon.
-- **nullValueHandling**, enum, default Include - ...coming soon.
-- **defaultValueHandling**, enum, default Ignore - ...coming soon.
-- **logLevel**, enum, default Warning - ...coming soon.
+| Setting | Default | Behavior |
+| --- | --- | --- |
+| `namingStrategy` | `null` | Use the original name unless explicitly renamed. |
+| `errorHandling` | `Warning` | Choose `ErrorHandling.Ignore`, `ErrorHandling.Warning` or `ErrorHandling.ThrowAggregate` for the whole deserialization call. |
+| `onError` | `undefined` | Receive each `DeserializationError` instead of the default console warning in `Warning` mode. |
+| `missingMemberHandling` | `Ignore` | `Error` reports unknown keys according to `errorHandling`. Missing fields are still allowed. |
+| `nullValueHandling` | `Include` | `Ignore` skips null fields on input and JSON output. FormData always skips null and undefined. |
+| `defaultValueHandling` | `Include` | `Ignore` omits unchanged defaults on output; `Populate` resets absent decorated fields on input. `IgnoreAndPopulate` does both. |
+| `referenceLoopHandling` | `Serialize` | `Error` reports cycles via `errorHandling` on input and throws on output. `Ignore` omits the edge, `Serialize` emits a reference marker. Shared siblings are not loops. |
+| `dateFormatHandling` | `IsoDateFormat` | Default `toJSON()` retains dates and `JSON.stringify` emits ISO strings. `MicrosoftDateFormat` writes and reads `/Date(milliseconds)/`, including negative times. |
+| `logLevel` | `Warning` | `Error`, `Critical` and `None` suppress `console.warn`, not custom hooks or aggregate errors. |
+| `arrayFormat` | `Auto` | FormData uses repeated scalar keys and indices for objects and nested arrays. `Repeat`, `Indices` and `Brackets` explicitly select `tags`, `tags[0]` and `tags[]`. |
+
+Default comparison and population are opt-in. They construct a fresh zero-argument model for initial values, compare dates by timestamp and other values with `Object.is`. Use side-effect-free constructors. Plain object literals and required-argument constructors have no implicit defaults.
+
+For `Serialize`, a back edge to the root becomes `{ "$ref": "$" }` in JSON or a `field.$ref` entry in FormData. Markers describe output paths, not a reference protocol: input strings or `$ref` keys are not resolved automatically. Actual cyclic object input on typed model fields reuses the active compatible model, or skips/rejects the edge with `Ignore`/`Error`.
+
+### Output options
+
+```typescript
+import {
+    ArrayFormat, DateFormatHandling, DefaultValueHandling, LogLevels, MissingMemberHandling,
+    NullValueHandling, Serializable, jsonProperty, type SerializationSettings
+} from "ts-serializable";
+
+class Report extends Serializable {
+    @jsonProperty(Date) created = new Date(0);
+    @jsonProperty([String]) tags: string[] = [];
+    @jsonProperty(String, null) note: string | null = null;
+}
+const settings: Partial<SerializationSettings> = {
+    arrayFormat: ArrayFormat.Brackets,
+    dateFormatHandling: DateFormatHandling.MicrosoftDateFormat,
+    defaultValueHandling: DefaultValueHandling.IgnoreAndPopulate,
+    nullValueHandling: NullValueHandling.Ignore,
+    missingMemberHandling: MissingMemberHandling.Error,
+    logLevel: LogLevels.None
+};
+const report = Report.fromJSON({ created: "/Date(42)/", tags: ["paid"] }, settings);
+console.log(report.toJSON(settings)); // { created: "/Date(42)/", tags: ["paid"] }
+console.log(report.toFormData(undefined, undefined, settings).getAll("tags[]")); // ["paid"]
+```
 
 ## View Models and DTOs
 
@@ -922,7 +1046,7 @@ console.log(team.members[0] instanceof User); // true
 
   Parses a JSON string and populates the current instance.
 
-- **`toJSON(): Record<string, unknown>`**
+- **`toJSON(settings?: Partial<SerializationSettings>): Record<string, unknown>`**
 
   Serializes the instance to a plain JavaScript object.
 
@@ -930,13 +1054,9 @@ console.log(team.members[0] instanceof User); // true
 
   Serializes the instance to a JSON string.
 
-- **`toFormData(formPrefix?: string, formData?: FormData): FormData`**
+- **`toFormData(formPrefix?: string, formData?: FormData, settings?: Partial<SerializationSettings>): FormData`**
 
   Converts the instance to FormData for multipart requests.
-
-- **`onWrongType(prop: string, message: string, value: unknown): void`**
-
-  Error handler for type mismatches. Override to customize error behavior.
 
 ### Standalone Functions
 
@@ -957,11 +1077,11 @@ console.log(team.members[0] instanceof User); // true
    const anotherProduct = fromJSON(Product, jsonData);
   ```
 
-- **`toJSON(obj: Serializable | object): Record<string, unknown>`**
+- **`toJSON(obj: object, settings?: Partial<SerializationSettings>): Record<string, unknown>`**
 
   Serializes an object to a plain JavaScript object.
 
-- **`classToFormData(obj: object, formPrefix?: string, formData?: FormData): FormData`**
+- **`classToFormData(obj: object, formPrefix?: string, formData?: FormData, settings?: Partial<SerializationSettings>): FormData`**
 
   Converts an object to `FormData`. If you supply an existing form, the function appends fields to it and returns the same instance.
 

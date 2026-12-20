@@ -1,7 +1,7 @@
 
 /* eslint-disable @typescript-eslint/class-methods-use-this */
 
-import { type IDeserializationContext, type IDeserializationStrategy, NOT_MATCHED } from "./IDeserializationStrategy.js";
+import { type IDeserializationContext, type IDeserializationStrategy, NOT_MATCHED, SKIP_REFERENCE } from "./IDeserializationStrategy.js";
 import type { AcceptedTypes } from "../models/AcceptedType.js";
 
 /**
@@ -22,14 +22,24 @@ export class ArrayStrategy implements IDeserializationStrategy {
             return context.mismatch("invalid type");
         }
 
+        return this.readElements(acceptedType, jsonValue, context);
+    }
+
+    private readElements (types: AcceptedTypes[], values: unknown[], context: IDeserializationContext): unknown {
         const result: unknown[] = [];
-        for (const [index, value] of jsonValue.entries()) {
-            result[index] = context.deserializeElement(index, acceptedType, value);
-            if (result[index] === NOT_MATCHED) {
-                return NOT_MATCHED;
+        let invalid = false;
+        for (const [index, value] of values.entries()) {
+            const element = context.deserializeElement(index, types, value);
+            if (element === NOT_MATCHED) {
+                if (context.collectErrors !== true) {
+                    return NOT_MATCHED;
+                }
+                invalid = true;
+            } else if (element !== SKIP_REFERENCE) {
+                result.push(element);
             }
         }
-        return result;
+        return invalid ? NOT_MATCHED : result;
     }
 
 }

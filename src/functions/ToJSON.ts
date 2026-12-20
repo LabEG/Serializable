@@ -1,5 +1,6 @@
 import { JsonDataSerializer } from "../serializers/JsonDataSerializer.js";
 import { Serializable } from "../classes/Serializable.js";
+import type { SerializationSettings } from "../models/SerializationSettings.js";
 
 /**
  * Serializes an object or Serializable instance to a plain JavaScript object suitable for JSON conversion.
@@ -37,6 +38,10 @@ import { Serializable } from "../classes/Serializable.js";
  * // Note: password is excluded due to @jsonIgnore
  * ```
  */
-export const toJSON = (obj: Serializable | object): Record<string, unknown> => (obj instanceof Serializable ?
-    obj.toJSON() :
-    new JsonDataSerializer().serialize(obj));
+// eslint-disable-next-line @typescript-eslint/unified-signatures -- keep array.map(toJSON) compatible with its numeric index
+export function toJSON (obj: object, settings: Partial<SerializationSettings>): Record<string, unknown>;
+export function toJSON (obj: object): Record<string, unknown>;
+export function toJSON (obj: object, settings?: Partial<SerializationSettings>): Record<string, unknown> {
+    const options = typeof settings === "object" ? settings : void 0;
+    return obj instanceof Serializable ? obj.toJSON(options) : new JsonDataSerializer(Serializable, options).serialize(obj);
+}

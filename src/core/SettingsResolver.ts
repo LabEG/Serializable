@@ -3,19 +3,39 @@ import { SerializationSettings } from "../models/SerializationSettings.js";
 
 export const defaults = { settings: new SerializationSettings() };
 
-export const resolvePropertyName = (target: object, property: string, settings?: Partial<SerializationSettings>): string => {
-    const explicit = jsonName.get(target, property);
-    if (explicit !== void 0) {
-        return explicit;
+export const resolveSettings = (
+    target: object,
+    overrides?: Partial<SerializationSettings>,
+    inheritedOnError = defaults.settings.onError
+): SerializationSettings => {
+    const local = getObjectSettings(target);
+    if (!local && !overrides && inheritedOnError === defaults.settings.onError) {
+        return defaults.settings;
     }
 
-    // Only undefined inherits. An explicit null disables the lower-priority strategies.
-    let strategy = settings?.namingStrategy;
-    if (strategy === void 0) {
-        strategy = getObjectSettings(target)?.namingStrategy;
+    // Only the warning callback follows the containing model. Other class settings stay local.
+    const result = Object.assign(new SerializationSettings(), defaults.settings, { onError: inheritedOnError });
+    for (const layer of [local, overrides]) {
+        if (layer) {
+            for (const key of Object.keys(result) as (keyof SerializationSettings)[]) {
+                if (layer[key] !== void 0) {
+                    Reflect.set(result, key, layer[key]);
+                }
+            }
+        }
     }
-    if (strategy === void 0) {
-        strategy = defaults.settings.namingStrategy;
+    return result;
+};
+
+export const resolvePropertyName = (target: object, property: string, settings = resolveSettings(target)): string => (
+    jsonName.get(target, property) ?? settings.namingStrategy?.toJsonName(property) ?? property
+);
+
+/** Only opt-in default handling constructs a fresh model. Never call an own `constructor` field. */
+export const initialValues = (target: object): object | undefined => {
+    const constructor = Reflect.getPrototypeOf(target)?.constructor;
+    if (typeof constructor !== "function" || constructor === Object || constructor.length !== 0) {
+        return void 0;
     }
-    return strategy?.toJsonName(property) ?? property;
+    return new (constructor as new () => object)();
 };

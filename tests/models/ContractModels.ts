@@ -1,5 +1,11 @@
 /* eslint-disable max-classes-per-file */
-import { Serializable, jsonIgnore, jsonName, jsonProperty } from "../../src/index.js";
+import { Serializable, type SerializationSettings, jsonIgnore, jsonName, jsonProperty } from "../../src/index.js";
+
+export const collectWarnings = (paths: string[]): Partial<SerializationSettings> => ({
+    onError: (error): void => {
+        paths.push(error.path);
+    }
+});
 
 export class Readings extends Serializable {
 
@@ -14,13 +20,6 @@ export class Readings extends Serializable {
 
     @jsonProperty(Date, null)
     public recordedAt: Date | null = null;
-
-    @jsonIgnore()
-    public errors: string[] = [];
-
-    public override onWrongType (prop: string): void {
-        this.errors.push(prop);
-    }
 
 }
 

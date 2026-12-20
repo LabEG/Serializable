@@ -1,5 +1,8 @@
+import { ArrayFormat } from "../enums/ArrayFormat.js";
 import { DateFormatHandling } from "../enums/DateFormatHandling.js";
 import { DefaultValueHandling } from "../enums/DefaultValueHandling.js";
+import type { DeserializationError } from "./DeserializationError.js";
+import { ErrorHandling } from "../enums/ErrorHandling.js";
 import type { INamingStrategy } from "../naming-strategies/INamingStrategy.js";
 import { LogLevels } from "../enums/LogLevels.js";
 import { MissingMemberHandling } from "../enums/MissingMemberHandling.js";
@@ -36,7 +39,7 @@ export class SerializationSettings {
     /**
      * Specifies how default values are handled during serialization.
      */
-    public defaultValueHandling: DefaultValueHandling = DefaultValueHandling.Ignore;
+    public defaultValueHandling: DefaultValueHandling = DefaultValueHandling.Include;
 
     /**
      * Specifies the naming strategy for property names during serialization.
@@ -47,5 +50,14 @@ export class SerializationSettings {
      * Specifies the log level for serialization operations.
      */
     public logLevel: LogLevels = LogLevels.Warning;
+
+    /** Ignore input errors, warn, or throw a single AggregateError after reading the model. */
+    public errorHandling: ErrorHandling = ErrorHandling.Warning;
+
+    /** Replace console.warn in Warning mode. Ignore and ThrowAggregate bypass this callback. */
+    public onError?: (error: DeserializationError) => void;
+
+    /** FormData array key convention. */
+    public arrayFormat: ArrayFormat = ArrayFormat.Auto;
 
 }

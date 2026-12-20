@@ -3,10 +3,11 @@
 import { type IDeserializationContext, NOT_MATCHED } from "../src/deserialization-strategies/IDeserializationStrategy.js";
 import { describe, it } from "node:test";
 import { Serializable } from "../src/classes/Serializable.js";
+import type { SerializationSettings } from "../src/models/SerializationSettings.js";
 import { assert } from "chai";
 import { fromJSON } from "../src/functions/FromJSON.js";
 import { jsonProperty } from "../src/decorators/JsonProperty.js";
-import { tryDeserializeValue } from "../src/deserializers/JsonDataDeserializer.js";
+import { tryDeserializeValue } from "../src/deserialization-strategies/DeserializationStrategies.js";
 
 class Holder extends Serializable {
 
@@ -14,13 +15,15 @@ class Holder extends Serializable {
 
     public errors: string[] = [];
 
+    public readonly settings: Partial<SerializationSettings> = {
+        onError: (error) => {
+            this.errors.push(error.message);
+        }
+    };
+
     public read (types: Parameters<typeof jsonProperty>, value: unknown): unknown {
         jsonProperty(...types)(this, "prop");
-        return this.fromJSON({ prop: value }).prop;
-    }
-
-    public onWrongType (prop: string, message: string): void {
-        this.errors.push(`${prop} ${message}`);
+        return this.fromJSON({ prop: value }, this.settings).prop;
     }
 
 }
@@ -75,14 +78,14 @@ describe("Deserialization errors", () => {
         assert.throws(() => {
             Holder.fromString("{");
         }, SyntaxError);
-        assert.strictEqual(holder.fromString("null"), holder);
-        holder.fromString("42");
-        holder.fromJSON([1]);
+        assert.strictEqual(holder.fromString("null", holder.settings), holder);
+        holder.fromString("42", holder.settings);
+        holder.fromJSON([1], holder.settings);
         assert.strictEqual(holder.prop, "default");
-        assert.deepEqual(holder.errors, ["null is not an object", "42 is not an object", "1 is not an object"]);
+        assert.deepEqual(holder.errors, ["$ is not an object", "$ is not an object", "$ is not an object"]);
     });
 
-    it("logs a mismatch once and keeps the original value for both model styles", (context) => {
+    it("warns once and keeps the original value for both model styles by default", (context) => {
         class Plain {
 
             @jsonProperty(String)
@@ -90,7 +93,7 @@ describe("Deserialization errors", () => {
 
         }
 
-        const log = context.mock.method(console, "error", () => void 0);
+        const log = context.mock.method(console, "warn", () => void 0);
         const model = Object.assign(new Serializable(), { name: "original" });
         jsonProperty(String)(model, "name");
         assert.strictEqual(model.fromJSON({ name: 42 }).name, "original");

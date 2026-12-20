@@ -29,19 +29,18 @@ describe("Decorators", () => {
             @jsonProperty(File, null)
             public avatar: File | null = null;
 
-            public errors: string[] = [];
-
-            public onWrongType (prop: string, message: string): void {
-                this.errors.push(`${prop} ${message}`);
-            }
-
         }
 
-        const profile = new Profile().fromJSON({ name: {}, age: {}, avatar: {} });
+        const errors: string[] = [];
+        const profile = new Profile().fromJSON({ name: {}, age: {}, avatar: {} }, {
+            onError: (error) => {
+                errors.push(error.message);
+            }
+        });
 
         assert.strictEqual(profile.name, "default", "name is not equal");
         assert.strictEqual(profile.age, 0, "age is not equal");
         assert.strictEqual(profile.avatar, null, "avatar is not equal");
-        assert.deepEqual(profile.errors, ["name is invalid", "age is invalid", "avatar is invalid"]);
+        assert.deepEqual(errors, ["name is invalid", "age is invalid", "avatar is invalid"]);
     });
 });

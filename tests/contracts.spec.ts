@@ -12,32 +12,35 @@ import {
     jsonProperty,
     toJSON
 } from "../src/index.js";
-import { Contact, Directory, Readings, directoryData } from "./models/ContractModels.js";
+import { Contact, Directory, Readings, collectWarnings, directoryData } from "./models/ContractModels.js";
 import { describe, it } from "node:test";
 import { assert } from "chai";
 
 describe("Array and date contracts", () => {
     it("deserializes a numeric array and independent rows in a nested array", () => {
         const matrix = [[1, 2], [], [3]];
-        const readings = Readings.fromJSON({ values: [0, 1], matrix });
+        const errors: string[] = [];
+        const readings = Readings.fromJSON({ values: [0, 1], matrix }, collectWarnings(errors));
 
         assert.deepEqual(readings.values, [0, 1]);
         assert.deepEqual(readings.matrix, matrix);
         assert.notStrictEqual(readings.matrix, matrix);
         assert.notStrictEqual(readings.matrix[0], matrix[0]);
-        assert.isEmpty(readings.errors);
+        assert.isEmpty(errors);
     });
 
     it("prefers Date over String for valid dates and accepts null where declared", () => {
         const timestamp = "2026-01-02T03:04:05.000Z";
-        const readings = Readings.fromJSON({ timestamp, recordedAt: timestamp });
+        const errors: string[] = [];
+        const settings = collectWarnings(errors);
+        const readings = Readings.fromJSON({ timestamp, recordedAt: timestamp }, settings);
 
         assert.instanceOf(readings.timestamp, Date);
         assert.strictEqual(readings.timestamp.toISOString(), timestamp);
         assert.strictEqual(readings.toFormData().get("recordedAt"), timestamp);
-        readings.fromJSON({ recordedAt: null });
+        readings.fromJSON({ recordedAt: null }, settings);
         assert.isNull(readings.recordedAt);
-        assert.isEmpty(readings.errors);
+        assert.isEmpty(errors);
     });
 });
 

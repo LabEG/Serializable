@@ -12,6 +12,7 @@ import type { SerializationSettings } from "../models/SerializationSettings.js";
  * @param {object} json - The JSON object containing source data for deserialization
  * @param {Partial<SerializationSettings>} [settings] - Optional settings to customize deserialization behavior
  * @returns {T} The same object instance with properties populated from JSON
+ * @throws {AggregateError} All input errors when `errorHandling` is `ErrorHandling.ThrowAggregate`.
  *
  * @remarks
  * If a class constructor is passed as `obj`, a new instance is created automatically.
@@ -37,8 +38,8 @@ export const fromJSON = <T extends object>(
     settings?: Partial<SerializationSettings>
 ): T => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
-    const ClassConstructor = obj as new () => T;
-    const instance: T = typeof obj === "function" ? new ClassConstructor() : obj;
+    const Model = obj as new () => T;
+    const instance = typeof obj === "function" ? new Model() : obj;
 
     if (instance instanceof Serializable) {
         return instance.fromJSON(json, settings);

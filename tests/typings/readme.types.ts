@@ -1,6 +1,12 @@
 import { assertCompiles, example } from "./ReadmeExample.js";
 import { it } from "node:test";
 
+for (const heading of ["### Structured errors", "### @jsonConverter", "### @jsonLazyType", "### Output options"]) {
+    it(`README: ${heading} runs against the installed package`, () => {
+        assertCompiles(example(heading), true);
+    });
+}
+
 for (const heading of [
     "### Basic Usage",
     "## Advanced Usage",
@@ -48,11 +54,13 @@ it("README: parsing JSON text returns a User with methods", () => {
     `);
 });
 
-it("README: StrictUser can override onWrongType", () => {
+it("README: onError receives a typed warning from the installed package", () => {
     assertCompiles(`
         ${example("### Error Handling")}
-        StrictUser.fromString("{}");
-    `);
+        if (warnings.length !== 1 || !(warnings[0] instanceof DeserializationError) || warnings[0].path !== "name") {
+            throw new Error("Expected a single warning for name");
+        }
+    `, true);
 });
 
 it("keeps field conversion and name resolution off the Serializable prototype", () => {
@@ -62,12 +70,16 @@ it("keeps field conversion and name resolution off the Serializable prototype", 
         class Payload extends Serializable {
             @jsonProperty(String) deserializeProperty = "";
             @jsonProperty(Boolean) getJsonPropertyName = false;
+            @jsonProperty(Number) onWrongType = 0;
         }
 
         if ("deserializeProperty" in Serializable.prototype || "getJsonPropertyName" in Serializable.prototype) {
             throw new Error("Unexpected property helpers on Serializable");
         }
-        const model = Payload.fromJSON({ deserializeProperty: "data", getJsonPropertyName: true });
+        const model = Payload.fromJSON({ deserializeProperty: "data", getJsonPropertyName: true, onWrongType: 42 });
+        if ("onWrongType" in Serializable.prototype || model.onWrongType !== 42) {
+            throw new Error("Unexpected warning hook on Serializable");
+        }
         if (model.toJSON().deserializeProperty !== "data" || model.toFormData().get("getJsonPropertyName") !== "true") {
             throw new Error("Model fields must not be called as library methods");
         }

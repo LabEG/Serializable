@@ -3,7 +3,8 @@ import { compileConsumer, runConsumer } from "./ReadmeExample.js";
 
 // Compile each module independently. Import their emitted JS into the same consumer process.
 const models = `
-    import { Serializable, SnakeCaseNamingStrategy, jsonIgnore, jsonName, jsonObject, jsonProperty } from "ts-serializable";
+    import { Serializable, SnakeCaseNamingStrategy, jsonIgnore, jsonName, jsonObject, jsonProperty,
+        jsonLazyType, jsonConverter, bigIntConverter } from "ts-serializable";
 
     @jsonObject({ namingStrategy: new SnakeCaseNamingStrategy() })
     export class Item {
@@ -16,6 +17,17 @@ const models = `
         class Group extends Serializable {
             @jsonProperty(Child) first = new Child();
             @jsonProperty([Child]) items: Item[] = [];
+        }
+        return Group;
+    }
+
+    export class Account {
+        @jsonConverter(bigIntConverter) id = 0n;
+    }
+
+    export function accountsOf(Child: typeof Account) {
+        class Group extends Serializable {
+            @jsonLazyType(() => [Child]) accounts: Account[] = [];
         }
         return Group;
     }
@@ -36,7 +48,7 @@ before(() => {
 
 const checkPair = `
     import assert from "node:assert/strict";
-    import { fromJSON, toJSON, classToFormData } from "ts-serializable";
+    import { fromJSON, toJSON, classToFormData, ErrorHandling, DeserializationError } from "ts-serializable";
 
     function check(parent, child) {
         const Group = parent.groupOf(child.Item);
@@ -57,6 +69,25 @@ const checkPair = `
         assert.deepEqual(toJSON(derived), { caption: "Lin", item_id: 9 });
         assert.equal(classToFormData(derived).get("caption"), "Lin");
         assert.deepEqual(toJSON(fromJSON(child.Item, item)), item);
+
+        const Accounts = parent.accountsOf(child.Account);
+        const payload = { accounts: [{ id: "9007199254740993" }] };
+        const accounts = Accounts.fromJSON(payload);
+        assert.equal(accounts.accounts[0].id, 9007199254740993n);
+        assert.deepEqual(accounts.toJSON(), payload);
+        assert.equal(accounts.toFormData().get("accounts[0].id"), payload.accounts[0].id);
+        const warnings = [];
+        Accounts.fromJSON({ accounts: [{ id: 1 }] }, { onError: error => warnings.push(error) });
+        assert.equal(warnings.length, 1);
+        assert.ok(warnings[0] instanceof DeserializationError);
+        assert.equal(warnings[0].path, "accounts[0].id");
+        assert.throws(() => Accounts.fromJSON({ accounts: [{ id: 1 }] }, { errorHandling: ErrorHandling.ThrowAggregate }), error => {
+            assert.ok(error instanceof AggregateError);
+            assert.equal(error.errors.length, 1);
+            assert.ok(error.errors[0] instanceof DeserializationError);
+            assert.equal(error.errors[0].path, "accounts[0].id");
+            return true;
+        });
     }
 `;
 

@@ -3,6 +3,7 @@
 
 import { type IDeserializationContext, type IDeserializationStrategy, NOT_MATCHED } from "./IDeserializationStrategy.js";
 import type { AcceptedTypes } from "../models/AcceptedType.js";
+import { parseDate } from "../core/Dates.js";
 
 /**
  * Strategy for the Date accepted type.
@@ -21,7 +22,7 @@ export class DateStrategy implements IDeserializationStrategy {
             return NOT_MATCHED;
         }
 
-        const time = jsonValue instanceof Date ? jsonValue.getTime() : Date.parse(String(jsonValue));
+        const time = jsonValue instanceof Date ? jsonValue.getTime() : parseDate(String(jsonValue), context.settings?.dateFormatHandling);
         return Number.isNaN(time) ? context.mismatch("is an invalid date") : new Date(time);
     }
 

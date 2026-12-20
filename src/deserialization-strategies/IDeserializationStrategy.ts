@@ -8,6 +8,7 @@ import type { SerializationSettings } from "../models/SerializationSettings.js";
  * Returned by a strategy when the JSON value does not match the accepted type, the next accepted type must be checked
  */
 export const NOT_MATCHED: unique symbol = Symbol("ts-serializable:not-matched");
+export const SKIP_REFERENCE: unique symbol = Symbol("ts-serializable:skip-reference");
 
 /**
  * Constructor of a class, any accepted type except null, undefined and arrays.
@@ -29,11 +30,12 @@ export const isClassConstructor = (acceptedType: AcceptedTypes): acceptedType is
  */
 export interface IDeserializationContext {
 
-    /** Model path including array indices, independent of the local name passed to onWrongType. */
+    /** Model path including array indices, used in structured errors and warnings. */
     readonly path: string;
     readonly settings?: Partial<SerializationSettings>;
+    readonly collectErrors?: boolean;
     readonly deserializeElement: (index: number, types: AcceptedTypes[], value: unknown) => unknown;
-    readonly deserializeObject: (target: object, json: object) => object;
+    readonly deserializeObject: (target: object, json: object) => object | typeof SKIP_REFERENCE;
 
     /** Save a diagnostic for use only if all alternatives fail. */
     readonly mismatch: (message: string) => typeof NOT_MATCHED;

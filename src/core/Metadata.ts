@@ -1,4 +1,5 @@
 import type { AcceptedTypes } from "../models/AcceptedType.js";
+import type { JsonConverter } from "../models/JsonConverter.js";
 import type { SerializationSettings } from "../models/SerializationSettings.js";
 
 type FieldKey = string | symbol;
@@ -74,7 +75,8 @@ const propertyMetadata = <T>(): IPropertyMetadata<T> => {
     return { define, get: (target, property) => lookup(registry, target, property)?.value };
 };
 
-export const jsonTypes = propertyMetadata<AcceptedTypes[]>();
+export const jsonTypes = propertyMetadata<AcceptedTypes[] | (() => AcceptedTypes[])>();
+export const converters = propertyMetadata<JsonConverter<unknown>>();
 export const jsonName = propertyMetadata<string>();
 export const jsonIgnore = propertyMetadata<boolean>();
 

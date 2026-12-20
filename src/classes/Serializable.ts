@@ -1,5 +1,5 @@
-import { JsonDataDeserializer, logWrongType } from "../deserializers/JsonDataDeserializer.js";
 import { FormDataSerializer } from "../serializers/FormDataSerializer.js";
+import { JsonDataDeserializer } from "../deserializers/JsonDataDeserializer.js";
 import { JsonDataSerializer } from "../serializers/JsonDataSerializer.js";
 import type { SerializationSettings } from "../models/SerializationSettings.js";
 import { defaults } from "../core/SettingsResolver.js";
@@ -47,6 +47,7 @@ export class Serializable {
      * @param {object} json - The JSON object to deserialize
      * @param {Partial<SerializationSettings>} [settings] - Optional settings to override default serialization behavior
      * @returns {T} A new instance of the class with properties populated from the JSON
+     * @throws {AggregateError} All input errors when `errorHandling` is `ErrorHandling.ThrowAggregate`.
      * @memberof Serializable
      * @example
      * ```typescript
@@ -86,7 +87,7 @@ export class Serializable {
         return new this().fromJSON(JSON.parse(str), settings);
     }
 
-    /** Populate decorated fields, leaving absent fields untouched. */
+    /** Update valid fields even if other fields fail. Aggregate errors are thrown after the update. */
     public fromJSON (json: object, settings?: Partial<SerializationSettings>): this {
         return new JsonDataDeserializer(Serializable).deserialize(this, json, settings);
     }
@@ -97,14 +98,9 @@ export class Serializable {
         return this.fromJSON(JSON.parse(str), settings);
     }
 
-    /** Use `public override onWrongType(...)` to collect errors or throw instead of logging the invalid value. */
-    public onWrongType (prop: string, message: string, jsonValue: unknown): void {
-        logWrongType(this, prop, message, jsonValue);
-    }
-
     /** Apply names and exclusions to this model and nested objects without their own JSON hooks. */
-    public toJSON (): Record<string, unknown> {
-        return new JsonDataSerializer().serialize(this);
+    public toJSON (settings?: Partial<SerializationSettings>): Record<string, unknown> {
+        return new JsonDataSerializer(Serializable, settings).serialize(this);
     }
 
     public toString (): string {
@@ -112,8 +108,8 @@ export class Serializable {
     }
 
     /** Append fields to a new or existing form, optionally under a dotted prefix. */
-    public toFormData (formPrefix?: string, formData?: FormData): FormData {
-        return new FormDataSerializer(formData).serialize(this, formPrefix);
+    public toFormData (formPrefix?: string, formData?: FormData, settings?: Partial<SerializationSettings>): FormData {
+        return new FormDataSerializer(formData, settings).serialize(this, formPrefix);
     }
 
 }

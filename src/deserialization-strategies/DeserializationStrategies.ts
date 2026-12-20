@@ -1,9 +1,9 @@
 
+import { type IDeserializationContext, type IDeserializationStrategy, NOT_MATCHED } from "./IDeserializationStrategy.js";
 import type { AcceptedTypes } from "../models/AcceptedType.js";
 import { ArrayStrategy } from "./ArrayStrategy.js";
 import { ClassStrategy } from "./ClassStrategy.js";
 import { DateStrategy } from "./DateStrategy.js";
-import type { IDeserializationStrategy } from "./IDeserializationStrategy.js";
 import { InstanceStrategy } from "./InstanceStrategy.js";
 import { NullAndUndefinedStrategy } from "./NullAndUndefinedStrategy.js";
 import { PrimitiveStrategy } from "./PrimitiveStrategy.js";
@@ -41,4 +41,17 @@ export const getDeserializationStrategies = (acceptedType: AcceptedTypes): reado
         matches.set(acceptedType, strategies);
     }
     return strategies;
+};
+
+/** Matching has no implicit fallback: both null and undefined can be successful results. */
+export const tryDeserializeValue = (types: AcceptedTypes[], value: unknown, context: IDeserializationContext): unknown => {
+    for (const type of types) {
+        for (const strategy of getDeserializationStrategies(type)) {
+            const result = strategy.deserialize(type, value, context);
+            if (result !== NOT_MATCHED) {
+                return result;
+            }
+        }
+    }
+    return NOT_MATCHED;
 };

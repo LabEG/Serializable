@@ -1,5 +1,5 @@
 /* eslint-disable max-classes-per-file */
-import { Serializable, SnakeCaseNamingStrategy, fromJSON, jsonName, jsonProperty, toJSON } from "../src/index.js";
+import { DeserializationError, Serializable, SnakeCaseNamingStrategy, fromJSON, jsonName, jsonProperty, toJSON } from "../src/index.js";
 import { describe, it } from "node:test";
 import { assert } from "chai";
 import { getDeserializationStrategies } from "../src/deserialization-strategies/DeserializationStrategies.js";
@@ -24,11 +24,11 @@ class Label extends Serializable {
         return { ...super.toJSON(), kind: "label" };
     }
 
-    public override onWrongType (prop: string, message: string): never {
-        throw new TypeError(`${this.constructor.name}.${prop} ${message}`);
-    }
-
 }
+
+const onError = (error: DeserializationError): never => {
+    throw error;
+};
 
 class Group {
 
@@ -68,10 +68,10 @@ describe("Serializable overrides", () => {
         assert.deepEqual([...form.entries()], [["existing", "yes"], ["palette.labels[0].label", "RED"]]);
     });
 
-    it("propagates exceptions from the nested model's error handler", () => {
+    it("propagates exceptions from the operation's handler with the nested path", () => {
         assert.throws(() => {
-            fromJSON(Group, { labels: [{ label: 1 }] });
-        }, TypeError, "Label.text is invalid");
+            fromJSON(Group, { labels: [{ label: 1 }] }, { onError });
+        }, DeserializationError, "labels[0].text is invalid");
     });
 
     it("keeps the full path across super calls and nested array elements", (context) => {
@@ -93,8 +93,8 @@ describe("Array errors in fromJSON overrides", () => {
         const label = Label.fromJSON({ otherNames: ["red"] });
         const { otherNames } = label;
         assert.throws(() => {
-            label.fromJSON({ otherNames: ["blue", 42] });
-        }, TypeError, "Label.otherNames is invalid");
+            label.fromJSON({ otherNames: ["blue", 42] }, { onError });
+        }, DeserializationError, "otherNames[1] is invalid");
         assert.strictEqual(label.otherNames, otherNames);
         assert.deepEqual(label.otherNames, ["red"]);
     });

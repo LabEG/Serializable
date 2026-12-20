@@ -1,5 +1,5 @@
 /* eslint-disable max-classes-per-file */
-import { Directory, Readings, directoryData } from "./models/ContractModels.js";
+import { Directory, Readings, collectWarnings, directoryData } from "./models/ContractModels.js";
 import { Serializable, SerializationSettings, SnakeCaseNamingStrategy, jsonObject, jsonProperty } from "../src/index.js";
 import { describe, it } from "node:test";
 import { User } from "./models/User.js";
@@ -14,33 +14,38 @@ describe("Array fallback and unions", () => {
 
         }
 
-        const model = Tags.fromJSON({ tags: ["a", 123, "b"] });
+        const errors: string[] = [];
+        const model = Tags.fromJSON({ tags: ["a", 123, "b"] }, collectWarnings(errors));
         assert.deepEqual(model.tags, []);
-        assert.lengthOf(model.errors, 1);
+        assert.deepEqual(errors, ["tags[1]"]);
     });
 
     it("keeps the previous array on an invalid update", () => {
-        const readings = Readings.fromJSON({ values: [42] });
+        const errors: string[] = [];
+        const settings = collectWarnings(errors);
+        const readings = Readings.fromJSON({ values: [42] }, settings);
         const { values } = readings;
-        readings.fromJSON({ values: [1, "two"] });
+        readings.fromJSON({ values: [1, "two"] }, settings);
 
         assert.strictEqual(readings.values, values);
         assert.deepEqual(readings.values, [42]);
-        assert.deepEqual(readings.errors, ["values"]);
+        assert.deepEqual(errors, ["values"]);
     });
 
     it("tries the complete string array alternative without reporting failed numeric attempts", () => {
-        const readings = Readings.fromJSON({ values: ["one", "two"] });
+        const errors: string[] = [];
+        const readings = Readings.fromJSON({ values: ["one", "two"] }, collectWarnings(errors));
 
         assert.deepEqual(readings.values, ["one", "two"]);
-        assert.isEmpty(readings.errors);
+        assert.isEmpty(errors);
     });
 
     it("rejects a malformed row without inserting the whole matrix into a cell", () => {
-        const readings = Readings.fromJSON({ matrix: [[1], [2, false]] });
+        const errors: string[] = [];
+        const readings = Readings.fromJSON({ matrix: [[1], [2, false]] }, collectWarnings(errors));
 
         assert.deepEqual(readings.matrix, []);
-        assert.lengthOf(readings.errors, 1);
+        assert.deepEqual(errors, ["matrix[1][1]"]);
     });
 });
 
@@ -49,26 +54,30 @@ describe("Invalid dates", () => {
         const readings = new Readings();
         const input = ["2026-01-02T03:04:05.000Z", "not a date"];
         jsonProperty([Date], [String])(readings, "values");
-        readings.fromJSON({ values: input });
+        const errors: string[] = [];
+        readings.fromJSON({ values: input }, collectWarnings(errors));
 
         assert.deepEqual(readings.values, ["2026-01-02T03:04:05.000Z", "not a date"]);
-        assert.isEmpty(readings.errors);
+        assert.isEmpty(errors);
     });
 
     it("falls through to String when Date cannot parse a string", () => {
-        const readings = Readings.fromJSON({ timestamp: "not a date" });
+        const errors: string[] = [];
+        const readings = Readings.fromJSON({ timestamp: "not a date" }, collectWarnings(errors));
 
         assert.strictEqual(readings.timestamp, "not a date");
-        assert.isEmpty(readings.errors);
+        assert.isEmpty(errors);
     });
 
     for (const value of ["invalid", new Date(Number.NaN)]) {
         it(`retains the previous timestamp for an invalid ${typeof value} and reports it once`, () => {
             const previous = new Date(0);
-            const readings = Readings.fromJSON({ recordedAt: previous });
-            readings.fromJSON({ recordedAt: value });
+            const errors: string[] = [];
+            const settings = collectWarnings(errors);
+            const readings = Readings.fromJSON({ recordedAt: previous }, settings);
+            readings.fromJSON({ recordedAt: value }, settings);
 
-            assert.deepEqual(readings.errors, ["recordedAt"]);
+            assert.deepEqual(errors, ["recordedAt"]);
             assert.deepEqual(readings.recordedAt, previous);
             assert.strictEqual(readings.toFormData().get("recordedAt"), previous.toISOString());
         });
