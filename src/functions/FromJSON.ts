@@ -1,4 +1,5 @@
-import { Serializable, jsonDataDeserializer } from "../classes/Serializable.js";
+import { JsonDataDeserializer } from "../deserializers/JsonDataDeserializer.js";
+import { Serializable } from "../classes/Serializable.js";
 import type { SerializationSettings } from "../models/SerializationSettings.js";
 
 /**
@@ -15,7 +16,7 @@ import type { SerializationSettings } from "../models/SerializationSettings.js";
  * @remarks
  * If a class constructor is passed as `obj`, a new instance is created automatically.
  * Instances of `Serializable` subclasses are populated by their own `fromJSON` method,
- * any other object is populated directly by the shared deserializer.
+ * any other object is populated directly by `JsonDataDeserializer`.
  *
  * @example
  * ```typescript
@@ -44,5 +45,5 @@ export const fromJSON = <T extends object>(
         return instance.fromJSON(json, settings);
     }
 
-    return jsonDataDeserializer.deserialize(instance, json, settings);
+    return new JsonDataDeserializer(Serializable).deserialize(instance, json, settings);
 };

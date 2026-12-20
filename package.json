@@ -33,6 +33,7 @@
         "lint": "eslint .",
         "lint:fix": "eslint --fix .",
         "typecheck": "tsc --noEmit",
+        "benchmark": "npm run build && node --expose-gc benchmarks/serialization.js",
         "test": "node --import ./register-typescript.js --test --test-reporter=spec --test-reporter-destination=stdout \"tests/**/*.spec.ts\"",
         "test:types": "npm run build && npm run test:package",
         "test:package": "node --import ./register-typescript.js --test --test-reporter=spec \"tests/**/*.types.ts\"",

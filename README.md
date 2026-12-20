@@ -42,6 +42,7 @@ Powerful and flexible TypeScript/JavaScript library for serialization and deseri
   - [Configuration Settings](#configuration-settings)
   - [View Models and DTOs](#view-models-and-dtos)
   - [FormData Conversion](#formdata-conversion)
+    - [Standalone classToFormData](#standalone-classtoformdata)
     - [Basic Usage](#basic-usage)
     - [Complex Object Graphs](#complex-object-graphs)
     - [With Custom Prefix](#with-custom-prefix)
@@ -214,7 +215,7 @@ public address: Address = new Address();
 public middleName?: string = void 0;
 ```
 
-Types are tried in declaration order. If no alternative matches, the property keeps its current value and `onWrongType` is called once.
+Types are tried in declaration order. The first match wins, including `null` or `undefined` if explicitly declared. For example `@jsonProperty(String, Date)` keeps even a valid ISO string as a string. Class matching is not structural validation: the first constructible model can accept an object even if the input lacks its fields. If no alternative matches, the property keeps its current value and `onWrongType` is called once for the property.
 
 - `@jsonProperty([Number], [String])` accepts an array of numbers or an array of strings. Use `@jsonProperty([Number, String])` to allow both types in the same array.
 - `@jsonProperty(Date, String)` converts valid dates and keeps other strings unchanged. An invalid `Date` instance is not a valid match for `Date`.
@@ -335,9 +336,15 @@ const copy = User.fromString(JSON.stringify(user));
 console.log(copy.getAge(), copy.address?.city);
 ```
 
+### Partial updates
+
+`User.fromJSON(data)` starts with fresh defaults. `user.fromJSON(patch)` mutates and returns the same instance. Only initialized, enumerable own fields with `@jsonProperty` are populated. Unknown keys and absent fields are ignored. If both the mapped JSON name and the original property name are present, the mapped name wins. An explicit `undefined` or `null` is a supplied value, not an absent field.
+
+Updates replace supplied arrays and nested models rather than merging their elements or fields. A new nested model starts with its own defaults. The operation is not transactional: if a custom handler throws, previously assigned properties are not rolled back. `@jsonIgnore` controls output, not whether a decorated input field can be updated.
+
 ## Standalone Functions
 
-The library provides standalone utility functions `fromJSON` and `toJSON` that can be used with any objects, not just classes that extend `Serializable`. This is useful when you want to use the serialization features without inheritance.
+The standalone functions `fromJSON`, `toJSON` and `classToFormData` work with objects that do not extend `Serializable`.
 
 fromJSON Function:
 
@@ -607,7 +614,21 @@ JSON.stringify(user);
 
 When working with file uploads, converting files to JSON (base64) can freeze the UI for large files. The library provides built-in FormData conversion as a more efficient alternative.
 
+### Standalone classToFormData
+
+For plain objects or classes without `Serializable`, use `classToFormData`:
+
+```typescript
+import "reflect-metadata";
+import { classToFormData } from "ts-serializable";
+
+const form = classToFormData({ name: "Ada", address: { city: "London" } }, "user");
+console.log(form.get("user.address.city")); // London
+```
+
 ### Basic Usage
+
+For a `Serializable` model, use its `toFormData()` method:
 
 ```typescript
 import { Serializable, jsonProperty } from "ts-serializable";
@@ -796,20 +817,22 @@ The FormData conversion handles different types intelligently:
 
 **Note:** All decorators (`@jsonIgnore`, `@jsonName`, naming strategies) are respected during FormData conversion.
 
+`toJSON()` returns a JavaScript object, not a string or a deep clone. It applies name and ignore decorators to nested plain models, keeping unchanged branches and objects with their own `toJSON` hooks by reference. `JSON.stringify` invokes those hooks, turns valid dates into ISO strings, preserves `null`, omits `undefined` object fields and turns `undefined` array elements into `null`. JSON does not transmit file contents. `toFormData()` instead flattens paths, skips missing values and appends files as binary parts. It walks the fields directly rather than invoking a custom `toJSON()`.
+
 ## Additional Features
 
 ### Deep Copy
 
-Create a deep copy of an object by deserializing it:
+Use a new instance to copy the data described by the decorators. For the `User` in Quick Start:
 
 ```typescript
-const originalUser = new User();
-originalUser.firstName = "John";
-originalUser.age = 30;
-
-const copiedUser: User = new User().fromJSON(originalUser);
-// copiedUser is a completely separate instance with the same values
+const originalUser = User.fromJSON({ firstName: "John", age: 30 });
+const copiedUser = User.fromJSON(originalUser);
+copiedUser.firstName = "Jane";
+console.log(originalUser.firstName); // John
 ```
+
+Declared arrays, valid dates and nested zero-argument models are rebuilt. A plain record declared as `Object` is copied via `structuredClone`; non-cloneable data causes a mismatch. Instance-only values such as `File` may keep their identity. Undecorated fields retain the new model's initial values. Do not rely on preserving shared references across fields or on cyclic model graphs. `toJSON()` alone does not provide these copy semantics.
 
 ### Nested Objects
 
@@ -929,6 +952,10 @@ console.log(team.members[0] instanceof User); // true
 - **`toJSON(obj: Serializable | object): Record<string, unknown>`**
 
   Serializes an object to a plain JavaScript object.
+
+- **`classToFormData(obj: object, formPrefix?: string, formData?: FormData): FormData`**
+
+  Converts an object to `FormData`. If you supply an existing form, the function appends fields to it and returns the same instance.
 
 ### Available Naming Strategies
 

@@ -6,6 +6,7 @@ import {
     PascalCaseNamingStrategy,
     Serializable,
     SnakeCaseNamingStrategy,
+    classToFormData,
     jsonIgnore,
     jsonName,
     jsonObject,
@@ -38,6 +39,21 @@ describe("Array and date contracts", () => {
         readings.fromJSON({ recordedAt: null });
         assert.isNull(readings.recordedAt);
         assert.isEmpty(readings.errors);
+    });
+});
+
+describe("classToFormData", () => {
+    it("appends decorated fields to the supplied form without requiring inheritance", () => {
+        const directory = Directory.fromJSON(directoryData);
+        const form = classToFormData({ id: 7 });
+
+        assert.strictEqual(classToFormData(directory.primary, "primary", form), form);
+        assert.deepEqual([...form.entries()], [["id", "7"], ["primary.label", "Ada"]]);
+    });
+
+    it("matches the instance method for Serializable models", () => {
+        const directory = Directory.fromJSON(directoryData);
+        assert.deepEqual([...classToFormData(directory).entries()], [...directory.toFormData().entries()]);
     });
 });
 
@@ -100,6 +116,32 @@ class Person extends Serializable {
 }
 
 class Employee extends Person {}
+
+describe("Metadata after warm-up", () => {
+    it("applies per-call settings even after matching the same field types", () => {
+        const shared = Employee.fromJSON({ firstName: "default" });
+        const input = Object.fromEntries([["first_name", "snake"], ["firstName", "raw"], ["first-name", "kebab"]]);
+
+        assert.strictEqual(shared.fromJSON(input).firstName, "snake");
+        assert.strictEqual(shared.fromJSON(input, { namingStrategy: null }).firstName, "raw");
+        assert.strictEqual(shared.fromJSON(input, { namingStrategy: new KebabCaseNamingStrategy() }).firstName, "kebab");
+        assert.strictEqual(shared.fromJSON(input).firstName, "snake");
+    });
+
+    it("observes late inherited metadata and instance overrides without affecting siblings", () => {
+        class Base extends Person {}
+        class Child extends Base {}
+
+        const first = new Child();
+        assert.strictEqual(first.getJsonPropertyName("firstName"), "first_name");
+        jsonName("inherited")(Base.prototype, "firstName");
+        assert.strictEqual(first.getJsonPropertyName("firstName"), "inherited");
+        Reflect.defineMetadata("ts-serializable:jsonName", "local", first, "firstName");
+        assert.strictEqual(first.getJsonPropertyName("firstName"), "local");
+        assert.strictEqual(new Child().getJsonPropertyName("firstName"), "inherited");
+        assert.strictEqual(new Person().getJsonPropertyName("firstName"), "first_name");
+    });
+});
 
 describe("Inherited decorators and naming precedence", () => {
     it("inherits class settings and property metadata for JSON and FormData", () => {

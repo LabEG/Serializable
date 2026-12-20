@@ -94,8 +94,7 @@ export class Serializable {
 
     /** Populate decorated fields, leaving absent fields untouched. */
     public fromJSON (json: object, settings?: Partial<SerializationSettings>): this {
-        // eslint-disable-next-line @typescript-eslint/no-use-before-define
-        return jsonDataDeserializer.deserialize(this, json, settings);
+        return new JsonDataDeserializer(Serializable).deserialize(this, json, settings);
     }
 
     /** Parse a JSON string and populate this instance. Invalid JSON throws SyntaxError. */
@@ -112,8 +111,7 @@ export class Serializable {
         jsonValue: unknown,
         settings?: Partial<SerializationSettings>
     ): unknown {
-        // eslint-disable-next-line @typescript-eslint/no-use-before-define
-        return jsonDataDeserializer.deserializeProperty(this, prop, acceptedTypes, jsonValue, settings);
+        return new JsonDataDeserializer(Serializable).deserializeProperty(this, prop, acceptedTypes, jsonValue, settings);
     }
 
     /** Use `public override onWrongType(...)` to collect errors or throw instead of logging the invalid value. */
@@ -141,5 +139,3 @@ export class Serializable {
     }
 
 }
-
-export const jsonDataDeserializer = new JsonDataDeserializer(Serializable);

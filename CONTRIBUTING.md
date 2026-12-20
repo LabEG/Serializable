@@ -60,6 +60,36 @@ npm ci
 npm test
 ```
 
+## Performance measurements
+
+Run `npm run benchmark` on an idle machine. It builds `dist`, then measures the public API with `node:perf_hooks` and `--expose-gc`. To compare two builds with the same driver, compile the reference checkout to a separate directory and pass its entry point:
+
+```bash
+node --expose-gc benchmarks/serialization.js /path/to/reference/dist/index.js
+node --expose-gc benchmarks/serialization.js
+node --expose-gc --import ./benchmarks/prototype-cache.js benchmarks/serialization.js
+```
+
+Each row reports a batch, not a single call. `ms` is the median of five batches after two warm-ups. Inputs are fixed, results checked outside the timer. `liveMiB` is the median of three separate changes in `heapUsed` after forced GC while retaining one batch of results. It includes the result array, not peak memory or total allocations. Warm caches are already present before each heap sample. Compare on the same Node release and hardware, not as a CI timing threshold.
+
+The last command is a benchmark-only experiment with a prototype-keyed `WeakMap`. It assumes immutable metadata and uniform instances, which real applications cannot guarantee. The library only caches matching strategies by type, not field names, values, settings or paths. Keep `reflect-metadata` as the source of truth: late decorators on a base prototype and metadata on individual instances must remain visible. A replacement would need prototype traversal, instance precedence and a migration path for external metadata writers. TypeScript's standard field decorators receive a value and a context, not the legacy prototype and key. Supporting both requires a separate registration path and inheritance tests before changing `experimentalDecorators`.
+
+Reference run: Node 26.12.1, Windows x64, Ryzen 7 5800X. The baseline uses the same per-call deserializer but filters strategies on every lookup. Each time range spans two runs in reverse order. Heap figures are from the first pair of runs, before/after. The serialization-only rows are controls, not evidence that strategy lookup changes serialization speed.
+
+| Batch | Baseline ms | Cached strategies ms | Live MiB before / after |
+|---|---:|---:|---:|
+| 100,000 `Person.fromJSON` | 120.12–149.37 | 90.41–90.50 | 4.61 / 4.61 |
+| 100,000 `fromJSON(PlainPerson)` | 102.37–106.14 | 80.20–80.85 | 4.61 / 4.61 |
+| 100,000 `person.toJSON` | 133.94–188.14 | 132.71–136.40 | 6.11 / 6.11 |
+| 100,000 `toJSON(plain)` | 119.91–136.27 | 121.20–124.96 | 6.11 / 6.11 |
+| 10,000 nested DTOs | 54.47–58.29 | 44.56–45.09 | 3.79 / 3.79 |
+| 1,000 arrays of 100 numbers | 17.77–18.36 | 9.35–9.67 | 1.20 / 1.19 |
+| 1,000 arrays of 10 models | 15.87–18.92 | 12.68–12.88 | 0.67 / 0.67 |
+| 100,000 camel case | 105.64–112.68 | 82.41–83.52 | 4.60 / 4.61 |
+| 100,000 kebab case | 151.20–163.41 | 128.67–128.74 | 4.60 / 4.60 |
+| 100,000 Pascal case | 121.57–127.44 | 92.48–93.24 | 4.60 / 4.60 |
+| 100,000 snake case | 166.35–192.11 | 128.10–130.85 | 4.60 / 4.60 |
+
 ## Coding Standards
 
 This project uses ESLint and TypeScript. Key principles:

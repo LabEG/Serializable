@@ -21,12 +21,24 @@ const deserializationStrategies: readonly IDeserializationStrategy[] = [
     new InstanceStrategy()
 ];
 
+// Match by type identity only. Per-call settings, paths and input values are never cached.
+const matches = new WeakMap<object, readonly IDeserializationStrategy[]>();
+const nullish = deserializationStrategies.filter((strategy) => strategy.isApplicable(null));
+
 /**
  * Finds the strategies that handle the accepted type of a property, in order of precedence.
  *
  * @param {AcceptedTypes} acceptedType - The accepted type of a property
- * @returns {IDeserializationStrategy[]} The strategies, empty when the type is not supported
+ * @returns The matching strategies, empty when the type is not supported
  */
-export const getDeserializationStrategies = (acceptedType: AcceptedTypes): IDeserializationStrategy[] => (
-    deserializationStrategies.filter((strategy) => strategy.isApplicable(acceptedType))
-);
+export const getDeserializationStrategies = (acceptedType: AcceptedTypes): readonly IDeserializationStrategy[] => {
+    if (acceptedType === null || acceptedType === void 0) {
+        return nullish;
+    }
+    let strategies = matches.get(acceptedType);
+    if (strategies === void 0) {
+        strategies = deserializationStrategies.filter((strategy) => strategy.isApplicable(acceptedType));
+        matches.set(acceptedType, strategies);
+    }
+    return strategies;
+};

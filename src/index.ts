@@ -26,6 +26,6 @@ export { KebabCaseNamingStrategy } from "./naming-strategies/KebabCaseNamingStra
 export { CamelCaseNamingStrategy } from "./naming-strategies/CamelCaseNamingStrategy.js";
 
 // Functions
+export { classToFormData } from "./functions/ClassToFormData.js";
 export { fromJSON } from "./functions/FromJSON.js";
 export { toJSON } from "./functions/ToJSON.js";
-

@@ -15,9 +15,21 @@ for (const heading of [
     });
 }
 
+it("exports classToFormData from the installed package", () => {
+    assertCompiles(`
+        ${example("### Standalone classToFormData")}
+        const result: FormData = classToFormData({ id: 7 }, "user", form);
+        if (result !== form || result.get("user.id") !== "7" || result.get("user.address.city") !== "London") {
+            throw new Error("Unexpected classToFormData output");
+        }
+    `, true);
+});
+
 it("the installed package runs Quick Start and preserves the User type", () => {
     assertCompiles(`
         ${example("## Quick Start")}
+        ${example("### Deep Copy")}
+        if (originalUser.firstName !== "John") throw new Error("Copy changed the original");
         const text = JSON.stringify(json);
         const parsed: User = User.fromString(text);
         const updated: User = new User().fromString(text);

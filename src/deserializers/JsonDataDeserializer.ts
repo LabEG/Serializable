@@ -50,16 +50,37 @@ export const logWrongType = (target: object, prop: string, message: string, valu
 /** The facade supplies its constructor so plain objects never need injected methods. */
 export class JsonDataDeserializer {
 
-    private readonly model: IModelConstructor;
+    // Calls to super create a new deserializer but must retain the active field for this model.
+    private static readonly overrides = new WeakMap<object, IField>();
 
-    private readonly overrides = new WeakMap<object, IField>();
+    private readonly model: IModelConstructor;
 
     public constructor (model: IModelConstructor) {
         this.model = model;
     }
 
+    private static withField<T> (target: object, field: IField, call: () => T): T {
+        const { overrides } = JsonDataDeserializer;
+        const previous = overrides.get(target);
+        overrides.set(target, field);
+        try {
+            return call();
+        } finally {
+            if (previous === void 0) {
+                overrides.delete(target);
+            } else {
+                overrides.set(target, previous);
+            }
+        }
+    }
+
     // eslint-disable-next-line @typescript-eslint/max-params
-    public deserialize<T extends object> (target: T, json: unknown, settings?: Settings, path = this.overrides.get(target)?.path ?? ""): T {
+    public deserialize<T extends object> (
+        target: T,
+        json: unknown,
+        settings?: Settings,
+        path = JsonDataDeserializer.overrides.get(target)?.path ?? ""
+    ): T {
         if (json === null || Array.isArray(json) || typeof json !== "object") {
             this.report(target, String(json), "is not an object", json);
             return target;
@@ -73,7 +94,7 @@ export class JsonDataDeserializer {
 
     // eslint-disable-next-line @typescript-eslint/max-params
     public deserializeProperty (target: object, prop: string, types: AcceptedTypes[], value: unknown, settings?: Settings): unknown {
-        const current = this.overrides.get(target);
+        const current = JsonDataDeserializer.overrides.get(target);
         const field = current?.target === target && current.prop === prop ? current : { target, prop, path: prop };
         return this.convert({ ...field, settings }, types, value);
     }
@@ -122,31 +143,16 @@ export class JsonDataDeserializer {
     private read (field: IField, types: AcceptedTypes[], value: unknown): unknown {
         const { target, prop, settings } = field;
         if (target instanceof this.model && target.deserializeProperty !== this.model.prototype.deserializeProperty) {
-            return this.withField(target, field, () => target.deserializeProperty(prop, types, value, settings));
+            return JsonDataDeserializer.withField(target, field, () => target.deserializeProperty(prop, types, value, settings));
         }
         return this.convert(field, types, value);
     }
 
     private readObject (target: object, json: object, field: IField): object {
         if (target instanceof this.model && target.fromJSON !== this.model.prototype.fromJSON) {
-            return this.withField(target, field, () => target.fromJSON(json, field.settings));
+            return JsonDataDeserializer.withField(target, field, () => target.fromJSON(json, field.settings));
         }
         return this.deserialize(target, json, field.settings, field.path);
-    }
-
-    // Keep the path and element scope across calls to super without changing the public hooks.
-    private withField<T> (target: object, field: IField, call: () => T): T {
-        const previous = this.overrides.get(target);
-        this.overrides.set(target, field);
-        try {
-            return call();
-        } finally {
-            if (previous === void 0) {
-                this.overrides.delete(target);
-            } else {
-                this.overrides.set(target, previous);
-            }
-        }
     }
 
     // eslint-disable-next-line @typescript-eslint/max-params
