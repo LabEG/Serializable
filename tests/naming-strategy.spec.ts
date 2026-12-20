@@ -1,7 +1,6 @@
 /* eslint-disable max-statements */
 /* eslint-disable max-lines-per-function */
 /* eslint-disable max-classes-per-file */
-void import("reflect-metadata"); // Polyfill
 import { describe, it } from "node:test";
 import type { FriendSnake } from "./models/UserSnake.js";
 import { KebabCaseNamingStrategy } from "../src/naming-strategies/KebabCaseNamingStrategy.js";

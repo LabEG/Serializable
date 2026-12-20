@@ -20,7 +20,6 @@ import type { SerializationSettings } from "../models/SerializationSettings.js";
  *
  * @example
  * ```typescript
- * import "reflect-metadata";
  * import { fromJSON, jsonProperty } from "ts-serializable";
  *
  * class Product {

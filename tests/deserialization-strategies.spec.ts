@@ -1,6 +1,5 @@
 /* eslint-disable max-classes-per-file */
 /* eslint-disable max-lines-per-function */
-void import("reflect-metadata"); // Polyfill
 import { type IDeserializationContext, NOT_MATCHED } from "../src/deserialization-strategies/IDeserializationStrategy.js";
 import { describe, it } from "node:test";
 import { Serializable } from "../src/classes/Serializable.js";

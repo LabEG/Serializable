@@ -1,4 +1,3 @@
-import "reflect-metadata";
 import { Friend, User } from "./models/User.js";
 import { describe, it } from "node:test";
 import { assert } from "chai";

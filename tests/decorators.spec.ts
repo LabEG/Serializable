@@ -1,4 +1,3 @@
-void import("reflect-metadata"); // Polyfill
 import { describe, it } from "node:test";
 import type { User as IUser } from "./models/User.js";
 import { Serializable } from "../src/classes/Serializable.js";

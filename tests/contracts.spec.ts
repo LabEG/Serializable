@@ -1,5 +1,4 @@
 /* eslint-disable max-classes-per-file */
-import "reflect-metadata";
 import {
     CamelCaseNamingStrategy,
     KebabCaseNamingStrategy,
@@ -136,7 +135,7 @@ describe("Metadata after warm-up", () => {
         assert.strictEqual(first.getJsonPropertyName("firstName"), "first_name");
         jsonName("inherited")(Base.prototype, "firstName");
         assert.strictEqual(first.getJsonPropertyName("firstName"), "inherited");
-        Reflect.defineMetadata("ts-serializable:jsonName", "local", first, "firstName");
+        jsonName("local")(first, "firstName");
         assert.strictEqual(first.getJsonPropertyName("firstName"), "local");
         assert.strictEqual(new Child().getJsonPropertyName("firstName"), "inherited");
         assert.strictEqual(new Person().getJsonPropertyName("firstName"), "first_name");

@@ -1,5 +1,4 @@
 /* eslint-disable max-classes-per-file */
-import "reflect-metadata";
 import { Serializable, SnakeCaseNamingStrategy, fromJSON, jsonProperty, toJSON } from "../src/index.js";
 import { describe, it } from "node:test";
 import { assert } from "chai";

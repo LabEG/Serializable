@@ -2,8 +2,6 @@
     "compilerOptions": {
         "target": "ES2024",
         "module": "nodenext",
-        "emitDecoratorMetadata": true,
-        "experimentalDecorators": true,
         "lib": [
             "esnext"
         ],
@@ -19,7 +17,6 @@
         "types": ["node"]
     },
     "include": [
-        "./node_modules/reflect-metadata/index.d.ts",
         "./src/**/*",
         "./tests/**/*"
     ]

@@ -1,4 +1,3 @@
-import "reflect-metadata";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname } from "node:path";
 import { registerHooks } from "node:module";

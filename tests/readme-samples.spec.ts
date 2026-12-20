@@ -1,5 +1,4 @@
 /* eslint-disable camelcase */
-void import("reflect-metadata"); // Polyfill
 import { describe, it } from "node:test";
 import { Serializable } from "../src/classes/Serializable.js";
 import { SnakeCaseNamingStrategy } from "../src/naming-strategies/SnakeCaseNamingStrategy.js";

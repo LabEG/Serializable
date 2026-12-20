@@ -3,7 +3,6 @@
 /* eslint-disable max-lines */
 /* eslint-disable max-classes-per-file */
 
-import "reflect-metadata";
 import {
     KebabCaseNamingStrategy,
     PascalCaseNamingStrategy,

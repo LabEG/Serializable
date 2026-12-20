@@ -1,4 +1,3 @@
-import "reflect-metadata";
 import { Friend, User } from "./models/User.js";
 import { FriendSimple, UserSimple } from "./models/UserSimple.js";
 import { Serializable, SnakeCaseNamingStrategy, fromJSON, jsonIgnore, jsonName, jsonObject, jsonProperty, toJSON } from "../src/index.js";

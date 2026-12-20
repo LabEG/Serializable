@@ -14,7 +14,6 @@ import type { SerializationSettings } from "../models/SerializationSettings.js";
  * @class Serializable
  * @example
  * ```typescript
- * import "reflect-metadata";
  * import { Serializable, jsonProperty } from "ts-serializable";
  *
  * class User extends Serializable {

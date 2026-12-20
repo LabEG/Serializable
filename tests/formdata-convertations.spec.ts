@@ -1,7 +1,6 @@
 /* eslint-disable max-statements */
 /* eslint-disable max-lines-per-function */
 
-void import("reflect-metadata"); // Polyfill
 import { describe, it } from "node:test";
 import type { Friend as IFriend } from "./models/User.js";
 import { Serializable } from "../src/classes/Serializable.js";

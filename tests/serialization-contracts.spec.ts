@@ -1,5 +1,4 @@
 /* eslint-disable max-classes-per-file */
-import "reflect-metadata";
 import { Directory, Readings, directoryData } from "./models/ContractModels.js";
 import { Serializable, SerializationSettings, SnakeCaseNamingStrategy, jsonObject, jsonProperty } from "../src/index.js";
 import { describe, it } from "node:test";

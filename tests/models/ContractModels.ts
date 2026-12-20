@@ -1,5 +1,4 @@
 /* eslint-disable max-classes-per-file */
-import "reflect-metadata";
 import { Serializable, jsonIgnore, jsonName, jsonProperty } from "../../src/index.js";
 
 export class Readings extends Serializable {

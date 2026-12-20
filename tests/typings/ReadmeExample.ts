@@ -1,17 +1,15 @@
 import { after, before } from "node:test";
-import { join, resolve } from "node:path";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { assert } from "chai";
 import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 import { tmpdir } from "node:os";
 import ts from "typescript";
 
 const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
 const consumer = mkdtempSync(join(tmpdir(), "ts-serializable-consumer-"));
-const file = join(consumer, "example.mts");
 const options: ts.CompilerOptions = {
     strict: true,
-    experimentalDecorators: true,
     module: ts.ModuleKind.NodeNext,
     target: ts.ScriptTarget.ES2022,
     types: []
@@ -29,7 +27,7 @@ before(() => {
     const archive = execFileSync(process.execPath, [npm, "pack", "--silent", "--ignore-scripts", "--pack-destination", consumer], {
         encoding: "utf8"
     }).trim();
-    // Install only the actual tarball and the locally available peer, without registry access.
+    // Install the tarball alone so the test cannot rely on undeclared peer dependencies.
     writeFileSync(join(consumer, "package.json"), "{}");
     execFileSync(process.execPath, [
         npm,
@@ -38,8 +36,7 @@ before(() => {
         "--ignore-scripts",
         "--no-audit",
         "--no-fund",
-        join(consumer, archive),
-        resolve("node_modules/reflect-metadata")
+        join(consumer, archive)
     ], { cwd: consumer });
 });
 
@@ -53,16 +50,28 @@ export const example = (heading: string): string => {
     return code;
 };
 
-export const assertCompiles = (source: string, run = false): void => {
+export const compileConsumer = (name: string, source: string, overrides: ts.CompilerOptions): void => {
+    const file = join(consumer, `${name}.mts`);
     writeFileSync(file, source);
-    const host = ts.createCompilerHost(options);
-    const program = ts.createProgram([file], options, host);
+    const settings = { ...options, ...overrides };
+    const host = ts.createCompilerHost(settings);
+    const program = ts.createProgram([file], settings, host);
     const diagnostics = ts.getPreEmitDiagnostics(program);
     if (diagnostics.length > 0) {
         assert.fail(ts.formatDiagnostics(diagnostics, host));
     }
-    if (run) {
+    if (settings.noEmit !== true) {
         assert.isFalse(program.emit().emitSkipped);
+    }
+};
+
+export const runConsumer = (source: string): void => {
+    execFileSync(process.execPath, ["--input-type=module", "--eval", source], { cwd: consumer });
+};
+
+export const assertCompiles = (source: string, run = false): void => {
+    compileConsumer("example", source, { noEmit: !run });
+    if (run) {
         execFileSync(process.execPath, ["example.mjs"], { cwd: consumer });
     }
 };

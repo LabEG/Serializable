@@ -1,5 +1,4 @@
 /* eslint-disable max-classes-per-file, no-console */
-import "reflect-metadata";
 import assert from "node:assert/strict";
 import { cpus } from "node:os";
 import { pathToFileURL } from "node:url";

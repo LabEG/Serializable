@@ -66,7 +66,7 @@ When using `ts-serializable`:
 
 ## Dependency Security
 
-This package relies on reflect-metadata and has minimal dependencies. We:
+This package has no required runtime dependencies. For development dependencies, we:
 
 - Monitor security advisories for all dependencies
 - Update dependencies promptly when security issues are discovered
@@ -78,7 +78,7 @@ This package relies on reflect-metadata and has minimal dependencies. We:
 As a serialization library, `ts-serializable`:
 
 - **Processes data at runtime** - handles JSON serialization/deserialization
-- **Uses decorators** - requires reflect-metadata polyfill
+- **Uses decorators** - stores metadata in private WeakMaps without patching global APIs
 - **Does not access network resources** - all operations are local
 - **May handle sensitive data** - be careful with @jsonIgnore for passwords/secrets
 

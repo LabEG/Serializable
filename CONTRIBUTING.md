@@ -72,7 +72,7 @@ node --expose-gc --import ./benchmarks/prototype-cache.js benchmarks/serializati
 
 Each row reports a batch, not a single call. `ms` is the median of five batches after two warm-ups. Inputs are fixed, results checked outside the timer. `liveMiB` is the median of three separate changes in `heapUsed` after forced GC while retaining one batch of results. It includes the result array, not peak memory or total allocations. Warm caches are already present before each heap sample. Compare on the same Node release and hardware, not as a CI timing threshold.
 
-The last command is a benchmark-only experiment with a prototype-keyed `WeakMap`. It assumes immutable metadata and uniform instances, which real applications cannot guarantee. The library only caches matching strategies by type, not field names, values, settings or paths. Keep `reflect-metadata` as the source of truth: late decorators on a base prototype and metadata on individual instances must remain visible. A replacement would need prototype traversal, instance precedence and a migration path for external metadata writers. TypeScript's standard field decorators receive a value and a context, not the legacy prototype and key. Supporting both requires a separate registration path and inheritance tests before changing `experimentalDecorators`.
+The last command is a benchmark-only experiment that caches lookup results by prototype. It assumes immutable metadata and uniform instances, which real applications cannot guarantee. Do not confuse this cache with the library's `WeakMap` registries: those store declarations, not resolved lookup results. The benchmark calls decorators directly on prototypes, so it does not measure standard field initializer costs.
 
 Reference run: Node 26.12.1, Windows x64, Ryzen 7 5800X. The baseline uses the same per-call deserializer but filters strategies on every lookup. Each time range spans two runs in reverse order. Heap figures are from the first pair of runs, before/after. The serialization-only rows are controls, not evidence that strategy lookup changes serialization speed.
 
@@ -97,7 +97,7 @@ This project uses ESLint and TypeScript. Key principles:
 ### Code Style
 
 - **TypeScript**: Always use proper types
-- **Decorators**: Use reflect-metadata for decorator metadata
+- **Decorators**: Keep metadata in `src/core/Metadata.ts`. Test both legacy and standard decorators, including inherited fields and mixed modules. Never rely on a global metadata polyfill.
 - **Testing**: Write tests for new features
 - **Documentation**: Add JSDoc comments for public APIs
 
@@ -148,7 +148,7 @@ npm audit
 
 `npm run lint` never edits files. Use `npm run lint:fix` for automatic fixes.
 
-`npm run test:package` packs the existing build, installs it in a temporary project with the local `reflect-metadata` peer, compiles README examples and runs Quick Start. Use `npm run test:types` to build first. `npm run test:regressions` also runs the serialization regression suite.
+`npm run test:package` installs the tarball alone in a temporary project. It checks README examples, legacy decorators with and without emitted metadata, standard decorators and mixed modules loaded in either order. The legacy interoperability test supplies its own metadata hooks. Use `npm run test:types` to build first. `npm run test:regressions` also runs the serialization regression suite.
 
 ## Review Process
 

@@ -25,6 +25,7 @@ Powerful and flexible TypeScript/JavaScript library for serialization and deseri
   - [Features](#features)
   - [Table of Contents](#table-of-contents)
   - [Installation](#installation)
+    - [Decorator modes](#decorator-modes)
   - [Quick Start](#quick-start)
     - [Why Use ts-serializable?](#why-use-ts-serializable)
   - [Core Concepts](#core-concepts)
@@ -65,35 +66,43 @@ Powerful and flexible TypeScript/JavaScript library for serialization and deseri
 ## Installation
 
 ```bash
-npm install ts-serializable reflect-metadata
+npm install ts-serializable
 ```
 
-**Important:** This library requires the Metadata Reflection API. Import `reflect-metadata` at the entry point of your application:
+The decorators receive their types explicitly. No metadata polyfill is required. For an ESM application, set `"type": "module"` in `package.json` or use `.mts` files.
 
-```typescript
-// At the top of your main file (e.g., index.ts or main.ts)
-import "reflect-metadata";
-```
+### Decorator modes
 
-Enable TypeScript's legacy decorators in `tsconfig.json`. The decorators receive their types explicitly, so `emitDecoratorMetadata` is not required. For an ESM application, set `"type": "module"` in `package.json` or use `.mts` files.
+Use the same `@jsonProperty`, `@jsonName`, `@jsonIgnore` and `@jsonObject` imports in both modes. The following `tsconfig.json` uses standard decorators (TypeScript 5.0+):
 
 ```json
 {
     "compilerOptions": {
         "target": "ES2022",
         "module": "NodeNext",
-        "strict": true,
-        "experimentalDecorators": true
+        "strict": true
     }
 }
 ```
+
+| Mode | `experimentalDecorators` | `emitDecoratorMetadata` |
+| --- | --- | --- |
+| Standard | Omitted or `false` | Omitted or `false` |
+| Legacy | `true` | Omitted, `false` or `true` |
+
+If another dependency such as TypeORM needs `reflect-metadata` and emitted type information, keep its import and both legacy flags enabled. `ts-serializable` does not use or change that metadata. TypeScript rejects `emitDecoratorMetadata: true` without `experimentalDecorators: true`.
+
+**Mixed applications:** TypeScript selects one convention per compilation. Models from separately compiled modules can use either convention in the same application, including inheritance and nested arrays in both directions. Use one shared installation of `ts-serializable`.
+
+Field decorators apply to initialized instance fields, not static or `#private` fields. Standard decorators register when an instance is constructed, without requiring `Symbol.metadata`. Create models with their constructor or `fromJSON`, not `Object.create(Model.prototype)`.
+
+Metadata lives in private `WeakMap` registries. If you previously used `Reflect.defineMetadata` with internal `ts-serializable:*` keys, use the public decorators instead: `jsonName("login")(User.prototype, "name")` for a prototype or `jsonName("login")(user, "name")` for one instance.
 
 ## Quick Start
 
 Here's a simple example to get you started:
 
 ```typescript
-import "reflect-metadata";
 import { jsonProperty, Serializable } from "ts-serializable";
 
 class User extends Serializable {
@@ -619,7 +628,6 @@ When working with file uploads, converting files to JSON (base64) can freeze the
 For plain objects or classes without `Serializable`, use `classToFormData`:
 
 ```typescript
-import "reflect-metadata";
 import { classToFormData } from "ts-serializable";
 
 const form = classToFormData({ name: "Ada", address: { city: "London" } }, "user");

@@ -2,7 +2,7 @@ import type { SerializationSettings } from "../models/SerializationSettings.js";
 import { defineObjectSettings } from "../core/Metadata.js";
 
 /**
- * Decorator to mark a class as serializable to JSON.
+ * Both decorator conventions pass the constructor first. Class settings are inherited.
  *
  * @param {Partial<SerializationSettings>} [settings] - Optional serialization settings.
  */

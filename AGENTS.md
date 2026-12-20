@@ -15,7 +15,7 @@ These instructions apply to the entire repository. This TypeScript ESM library m
 
 The library must support **Legacy Decorators**, **Standard Decorators** and **mixed applications** through the same public imports and decorator syntax. Preserve all three modes at least until the relevant compatibility issues are resolved in **both Next.js and TypeORM**. Do not drop support automatically after an upstream release. Require verified compatibility and an explicit maintainer decision.
 
-The current implementation uses legacy decorators and `reflect-metadata`. Standard and mixed support are requirements, not claims about the current release. Do not advertise a mode as supported until its consumer tests pass.
+The implementation uses private `WeakMap` registries and supports both decorator conventions. Keep the library independent of `reflect-metadata` and `Symbol.metadata`. Verify each mode with the installed-package tests in `tests/typings/decorators.types.ts`.
 
 | Consumer | Required behavior |
 | --- | --- |
