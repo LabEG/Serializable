@@ -1,17 +1,14 @@
 
 import { type IDeserializationContext, type IDeserializationStrategy, NOT_MATCHED } from "./IDeserializationStrategy.js";
+import { InstanceStrategy, preferredInstanceType } from "./InstanceStrategy.js";
 import type { AcceptedTypes } from "../models/AcceptedType.js";
 import { ArrayStrategy } from "./ArrayStrategy.js";
 import { ClassStrategy } from "./ClassStrategy.js";
 import { DateStrategy } from "./DateStrategy.js";
-import { InstanceStrategy } from "./InstanceStrategy.js";
 import { NullAndUndefinedStrategy } from "./NullAndUndefinedStrategy.js";
 import { PrimitiveStrategy } from "./PrimitiveStrategy.js";
 
-/*
- * The order matters: ClassStrategy must be checked before InstanceStrategy. InstanceStrategy is applicable
- * to any class constructor and checks the value after the strategy of the type itself.
- */
+/** Try model construction before the general instance check for the same constructor. */
 const deserializationStrategies: readonly IDeserializationStrategy[] = [
     new NullAndUndefinedStrategy(),
     new PrimitiveStrategy(),
@@ -21,16 +18,13 @@ const deserializationStrategies: readonly IDeserializationStrategy[] = [
     new InstanceStrategy()
 ];
 
-// Match by type identity only. Per-call settings, paths and input values are never cached.
+/** Caches strategies by declaration identity, never by input value, path or settings. */
 const matches = new WeakMap<object, readonly IDeserializationStrategy[]>();
+
+/** `null` and `undefined` share a strategy list because neither can be a WeakMap key. */
 const nullish = deserializationStrategies.filter((strategy) => strategy.isApplicable(null));
 
-/**
- * Finds the strategies that handle the accepted type of a property, in order of precedence.
- *
- * @param {AcceptedTypes} acceptedType - The accepted type of a property
- * @returns The matching strategies, empty when the type is not supported
- */
+/** Returns matching strategies in precedence order, or an empty list for an unsupported declaration. */
 export const getDeserializationStrategies = (acceptedType: AcceptedTypes): readonly IDeserializationStrategy[] => {
     if (acceptedType === null || acceptedType === void 0) {
         return nullish;
@@ -43,9 +37,13 @@ export const getDeserializationStrategies = (acceptedType: AcceptedTypes): reado
     return strategies;
 };
 
-/** Matching has no implicit fallback: both null and undefined can be successful results. */
+/** For live instances narrow candidates before both construction and instanceof fallback. */
 export const tryDeserializeValue = (types: AcceptedTypes[], value: unknown, context: IDeserializationContext): unknown => {
-    for (const type of types) {
+    const preferred = context.alternatives && value !== null && typeof value === "object" && !Array.isArray(value) ?
+        preferredInstanceType(context.alternatives, value) :
+        void 0;
+    const candidates = preferred === void 0 ? types : types.filter((type) => type === preferred);
+    for (const type of candidates) {
         for (const strategy of getDeserializationStrategies(type)) {
             const result = strategy.deserialize(type, value, context);
             if (result !== NOT_MATCHED) {

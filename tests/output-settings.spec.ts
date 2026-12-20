@@ -10,6 +10,7 @@ import {
     SnakeCaseNamingStrategy,
     classToFormData,
     jsonConverter,
+    jsonName,
     jsonObject,
     jsonProperty,
     toJSON
@@ -56,6 +57,14 @@ describe("Output settings", () => {
 });
 
 describe("Output conversions", () => {
+    it("keeps the last JSON alias and appends every FormData field when aliases collide", () => {
+        const model = Object.assign(new Serializable(), { first: 1, second: 2 });
+        jsonName("value")(model, "first");
+        jsonName("value")(model, "second");
+        assert.deepEqual(model.toJSON(), { value: 2 });
+        assert.deepEqual(model.toFormData().getAll("value"), ["1", "2"]);
+    });
+
     it("round-trips Microsoft timestamps including negative dates and formats arrays in FormData", () => {
         const settings = { dateFormatHandling: DateFormatHandling.MicrosoftDateFormat };
         const event = EventModel.fromJSON({ createdAt: "/Date(-123)/" }, settings);
@@ -141,5 +150,65 @@ describe("Reference handling", () => {
         const plain = { values };
         assert.deepEqual(toJSON(plain), { values: [{ $ref: "$.values" }] });
         assert.strictEqual(classToFormData(plain).get("values[0].$ref"), "values");
+    });
+});
+
+describe("Shared output branches", () => {
+    @jsonObject({ dateFormatHandling: DateFormatHandling.MicrosoftDateFormat })
+    class Microsoft {
+
+        public dates: Date[] = [];
+
+    }
+
+    it("formats a shared array in its owner's context regardless of key order", () => {
+        const dates = [new Date(0)];
+        const iso = { dates };
+        const ms = Object.assign(new Microsoft(), { dates });
+        for (const input of [{ iso, ms }, { ms, iso }]) {
+            const output = toJSON(input);
+            assert.deepEqual(output.iso, { dates });
+            assert.deepEqual(output.ms, { dates: ["/Date(0)/"] });
+        }
+    });
+
+    it("does not reuse path-specific reference markers under a different parent", () => {
+        const child = new Branch();
+        child.children.push(child);
+        const output = toJSON({ left: child, right: child });
+        assert.deepEqual(output.left, { title: "node", children: [{ $ref: "$.left" }] });
+        assert.deepEqual(output.right, { title: "node", children: [{ $ref: "$.right" }] });
+    });
+});
+
+describe("Nested custom JSON hooks", () => {
+    class Node extends Serializable {
+
+        public next: Node | null = null;
+
+        public override toJSON (...args: Parameters<Serializable["toJSON"]>): Record<string, unknown> {
+            return { ...super.toJSON(...args), kind: "node" };
+        }
+
+    }
+
+    it("keeps the active root through super.toJSON and applies the override once per node", () => {
+        const first = new Node();
+        first.next = new Node();
+        first.next.next = first;
+        assert.deepEqual(JSON.parse(JSON.stringify(first)), { next: { next: { $ref: "$" }, kind: "node" }, kind: "node" });
+    });
+
+    it("rejects or omits indirect back edges and clears context after a throw", () => {
+        const first = new Node();
+        first.next = new Node();
+        first.next.next = first;
+        assert.throws(() => {
+            first.toJSON({ referenceLoopHandling: ReferenceLoopHandling.Error });
+        }, TypeError, "$.next.next");
+        const output = first.toJSON({ referenceLoopHandling: ReferenceLoopHandling.Ignore });
+        assert.deepEqual(output, { next: { kind: "node" }, kind: "node" });
+        first.next.next = null;
+        assert.deepEqual(first.next.toJSON(), { next: null, kind: "node" });
     });
 });

@@ -3,21 +3,22 @@ import { Serializable } from "../classes/Serializable.js";
 import type { SerializationSettings } from "../models/SerializationSettings.js";
 
 /**
- * Deserializes an object into a new or existing instance. For JSON text use `Serializable.fromString`.
- * This function reads metadata from `@jsonProperty` decorators to determine property types
- * and performs appropriate type conversions. It supports both Serializable and plain object instances.
+ * Populate a new or existing model from an object, not JSON text. For `Serializable`
+ * instances this delegates to their `fromJSON` method, including overrides.
  *
- * @template T - The type of object being deserialized (extends Serializable or plain object)
- * @param obj - The target object or its zero-argument constructor
- * @param {object} json - The JSON object containing source data for deserialization
- * @param {Partial<SerializationSettings>} [settings] - Optional settings to customize deserialization behavior
- * @returns {T} The same object instance with properties populated from JSON
- * @throws {AggregateError} All input errors when `errorHandling` is `ErrorHandling.ThrowAggregate`.
+ * Only enumerable own string fields with `@jsonProperty`, `@jsonLazyType` or `@jsonConverter`
+ * are populated. The resolved key takes precedence over the original field name. Missing
+ * keys leave fields unchanged by default, as do rejected values. Valid updates are not
+ * rolled back when another field fails.
  *
- * @remarks
- * If a class constructor is passed as `obj`, a new instance is created automatically.
- * Instances of `Serializable` subclasses are populated by their own `fromJSON` method,
- * any other object is populated directly by `JsonDataDeserializer`.
+ * @template T - A plain model or `Serializable` subclass.
+ * @param obj - Target instance to update in place, or a zero-argument constructor.
+ * @param json - Non-null, non-array object. Converters read plain input directly and
+ * round-trip model fields through `serialize` then `deserialize` when copying an instance.
+ * @param settings - Per-call overrides for the root and nested models. Input errors warn by default.
+ * @returns The supplied instance or the newly constructed model.
+ * @throws {AggregateError} In `ErrorHandling.ThrowAggregate` mode, after processing the
+ * input, with the reported `DeserializationError` instances in `errors`.
  *
  * @example
  * ```typescript

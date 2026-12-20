@@ -1,8 +1,10 @@
 import { type IJsonFieldDecorator, jsonName as nameMetadata } from "../core/Metadata.js";
 
 /**
- * Decorator to specify a custom JSON property name for a class property.
+ * Override every naming strategy for this field in JSON and FormData. On input the alias
+ * wins when both keys are present; the model field name is a fallback. A name alone does
+ * not enable deserialization without a type declaration or converter.
  *
- * @param {string} jsonPropertyName - The custom JSON property name.
+ * @param jsonPropertyName - Literal key, not a path into nested JSON objects.
  */
 export const jsonName = (jsonPropertyName: string): IJsonFieldDecorator => nameMetadata.define(jsonPropertyName);

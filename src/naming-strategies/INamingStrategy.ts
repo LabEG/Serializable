@@ -1,21 +1,16 @@
 /**
- * Interface for defining naming strategies for property names during serialization.
+ * Maps individual model field names to JSON and FormData keys. An explicit `@jsonName`
+ * takes precedence. Mapping starts from the model in both directions, so a strategy
+ * need not be reversible.
  */
 export interface INamingStrategy {
 
-    /**
-     * Converts a JSON property name to a class property name.
-     *
-     * @param {string} name - The JSON property name.
-     * @returns {string} - The class property name.
-     */
+    /** Convert a wire key to a model name for direct use. `fromJSON` does not call this method. */
     fromJsonName: (name: string) => string;
 
     /**
-     * Converts a class property name to a JSON property name.
-     *
-     * @param {string} name - The class property name.
-     * @returns {string} - The JSON property name.
+     * Return the output key for a model field. `fromJSON` looks up this key first,
+     * falling back to the original field name only when the key is absent.
      */
     toJsonName: (name: string) => string;
 

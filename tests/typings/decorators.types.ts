@@ -21,6 +21,14 @@ const models = `
         return Group;
     }
 
+    export function alternativesOf(Child: typeof Item) {
+        class Group extends Serializable {
+            @jsonProperty(Account, Child) first: Account | Item = new Account();
+            @jsonProperty([Account], [Child]) items: Account[] | Item[] = [];
+        }
+        return Group;
+    }
+
     export class Account {
         @jsonConverter(bigIntConverter) id = 0n;
     }
@@ -48,7 +56,7 @@ before(() => {
 
 const checkPair = `
     import assert from "node:assert/strict";
-    import { fromJSON, toJSON, classToFormData, ErrorHandling, DeserializationError } from "ts-serializable";
+    import { fromJSON, toJSON, classToFormData, ErrorHandling, DeserializationError, MissingMemberHandling } from "ts-serializable";
 
     function check(parent, child) {
         const Group = parent.groupOf(child.Item);
@@ -69,6 +77,15 @@ const checkPair = `
         assert.deepEqual(toJSON(derived), { caption: "Lin", item_id: 9 });
         assert.equal(classToFormData(derived).get("caption"), "Lin");
         assert.deepEqual(toJSON(fromJSON(child.Item, item)), item);
+
+        const Alternatives = parent.alternativesOf(child.Item);
+        const restored = Alternatives.fromString(JSON.stringify(input), {
+            missingMemberHandling: MissingMemberHandling.Error,
+            errorHandling: ErrorHandling.ThrowAggregate
+        });
+        assert.ok(restored.first instanceof child.Item);
+        assert.ok(restored.items[0] instanceof child.Item);
+        assert.deepEqual(restored.toJSON(), input);
 
         const Accounts = parent.accountsOf(child.Account);
         const payload = { accounts: [{ id: "9007199254740993" }] };

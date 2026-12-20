@@ -4,7 +4,7 @@
 import { type IDeserializationStrategy, NOT_MATCHED } from "./IDeserializationStrategy.js";
 import type { AcceptedTypes } from "../models/AcceptedType.js";
 
-// Arrays and null require their own declaration at the property boundary.
+/** Clones plain or null-prototype objects and treats `DataCloneError` as a mismatch. */
 const copyObject = (value: unknown): unknown => {
     if (value === null || typeof value !== "object") {
         return NOT_MATCHED;
@@ -23,15 +23,15 @@ const copyObject = (value: unknown): unknown => {
     }
 };
 
-/**
- * Strategy for the Boolean, Number, String and Object accepted types.
- */
+/** Matches primitive values and plain objects without coercing between primitive types. */
 export class PrimitiveStrategy implements IDeserializationStrategy {
 
+    /** Handles `Boolean`, `Number`, `String` and `Object` by constructor identity. */
     public isApplicable (acceptedType: AcceptedTypes): boolean {
         return acceptedType === Boolean || acceptedType === Number || acceptedType === String || acceptedType === Object;
     }
 
+    /** Unboxes matching primitives and deep-clones plain objects for `Object` declarations. */
     public deserialize (acceptedType: AcceptedTypes, jsonValue: unknown): unknown {
         if (acceptedType === Boolean && (typeof jsonValue === "boolean" || jsonValue instanceof Boolean)) {
             return jsonValue.valueOf();

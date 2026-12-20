@@ -4,6 +4,7 @@ import { DefaultValueHandling } from "../enums/DefaultValueHandling.js";
 import { NullValueHandling } from "../enums/NullValueHandling.js";
 import type { SerializationSettings } from "../models/SerializationSettings.js";
 
+/** Checks a field against its initial value using timestamps for dates and `Object.is` otherwise. */
 const isDefault = (defaults: object | undefined, key: string, value: unknown): boolean => {
     if (!defaults || !Object.hasOwn(defaults, key)) {
         return false;
@@ -15,7 +16,11 @@ const isDefault = (defaults: object | undefined, key: string, value: unknown): b
     return Object.is(initial, value);
 };
 
-/** Both output formats include non-enumerable own fields but omit symbols and ignored fields. */
+/**
+ * Visits own string keys, including non-enumerable ones, for both JSON and FormData.
+ * Filters ignored fields, nulls and defaults according to metadata and settings before conversion.
+ * @yields The output name and converted value followed by the original name and value.
+ */
 export const serializableEntries = function *serializableEntries (
     target: object,
     settings: SerializationSettings

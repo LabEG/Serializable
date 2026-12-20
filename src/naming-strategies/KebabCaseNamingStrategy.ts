@@ -2,17 +2,10 @@
 
 import type { INamingStrategy } from "./INamingStrategy.js";
 
-/**
- * Naming strategy for converting property names to kebab case.
- */
+/** Maps camelCase model fields to lowercase, hyphen-separated keys. */
 export class KebabCaseNamingStrategy implements INamingStrategy {
 
-    /**
-     * Converts a JSON property name to a kebab case property name.
-     *
-     * @param {string} name - The JSON property name.
-     * @returns {string} - The kebab case property name.
-     */
+    /** Remove hyphens before ASCII word characters and uppercase the following character (`first-name` becomes `firstName`). */
     public fromJsonName (name: string): string {
         return name.replace(
             /-\w/gu,
@@ -20,12 +13,7 @@ export class KebabCaseNamingStrategy implements INamingStrategy {
         );
     }
 
-    /**
-     * Converts a kebab case property name to a JSON property name.
-     *
-     * @param {string} name - The kebab case property name.
-     * @returns {string} - The JSON property name.
-     */
+    /** Split before each ASCII capital, including consecutive capitals (`userID` becomes `user-i-d`). */
     public toJsonName (name: string): string {
         return name
             .split(/(?=[A-Z])/u)

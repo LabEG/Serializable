@@ -3,8 +3,10 @@ import { ReferenceLoopHandling } from "../enums/ReferenceLoopHandling.js";
 /** Only ancestors are loops. A second visit to a sibling is an ordinary shared reference. */
 export class ReferencePath {
 
+    /** Maps active objects to their output paths, not their model field names. */
     private readonly ancestors = new WeakMap<object, string>();
 
+    /** Make the path visible to descendants until this branch finishes or throws. */
     public visit<T> (value: object, path: string, write: () => T): T {
         this.ancestors.set(value, path);
         try {

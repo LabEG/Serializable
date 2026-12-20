@@ -112,6 +112,22 @@ const recordScope = (calls: string[], scope: string) => (error: DeserializationE
     calls.push(`${scope}:${error.path}`);
 };
 
+describe("Rejected assignments", () => {
+    it("reports frozen properties for both normal writes and default population", () => {
+        const target = Object.freeze(new Address());
+        const issues = errorsOf(() => {
+            fromJSON(target, { zip: 44 }, aggregate);
+        });
+        assert.strictEqual(issues[0].reason, "is not writable");
+        assert.strictEqual(issues[0].path, "zipCode");
+        const missing = errorsOf(() => {
+            fromJSON(target, {}, { ...aggregate, defaultValueHandling: DefaultValueHandling.Populate });
+        });
+        assert.strictEqual(missing[0].reason, "is not writable");
+        assert.strictEqual(target.zipCode, 0);
+    });
+});
+
 describe("Warning callbacks", () => {
     it("reports full paths through a nested override and a plain class instead of logging", (context) => {
         const warn = context.mock.method(console, "warn", () => void 0);

@@ -5,12 +5,8 @@ import type { SerializationSettings } from "../models/SerializationSettings.js";
 import { defaults } from "../core/SettingsResolver.js";
 
 /**
- * Base class that provides serialization and deserialization functionality for converting
- * objects to and from JSON format. This class uses decorators to define how properties
- * should be serialized and deserialized.
- *
- * @export
- * @class Serializable
+ * Base for models that read decorated fields and write JSON or FormData. Static factories
+ * require a zero-argument constructor. Plain classes can use the standalone functions instead.
  * @example
  * ```typescript
  * import { Serializable, jsonProperty } from "ts-serializable";
@@ -34,21 +30,18 @@ export class Serializable {
         return defaults.settings;
     }
 
+    /** Replace the shared defaults, even when called through a subclass. Prefer call options for temporary changes. */
     public static set defaultSettings (settings: SerializationSettings) {
         defaults.settings = settings;
     }
 
     /**
-     * Creates a new instance of the class and deserializes JSON data into it.
-     * This is a convenient static method that combines instantiation and deserialization.
+     * Create a model and read its initialized fields. A failed conversion keeps the initial value.
      *
-     * @static
-     * @template T - The type of the Serializable class
-     * @param {object} json - The JSON object to deserialize
-     * @param {Partial<SerializationSettings>} [settings] - Optional settings to override default serialization behavior
-     * @returns {T} A new instance of the class with properties populated from the JSON
+     * @param json - A decoded record or model instance, not JSON text.
+     * @param settings - Options for this operation, including its nested models.
+     * @returns A fresh instance of the class on which the factory was called.
      * @throws {AggregateError} All input errors when `errorHandling` is `ErrorHandling.ThrowAggregate`.
-     * @memberof Serializable
      * @example
      * ```typescript
      * const user = User.fromJSON({ name: "John", age: 30 });
@@ -63,16 +56,13 @@ export class Serializable {
     }
 
     /**
-     * Creates a new instance of the class and deserializes JSON string data into it.
-     * Automatically parses the JSON string before deserialization.
+     * Parse JSON text before constructing and populating a model.
      *
-     * @static
-     * @template T - The type of the Serializable class
-     * @param {string} str - The JSON string to parse and deserialize
-     * @param {Partial<SerializationSettings>} [settings] - Optional settings to override default serialization behavior
-     * @returns {T} A new instance of the class with properties populated from the parsed JSON
-     * @memberof Serializable
-     * @throws {SyntaxError} If the string is not valid JSON
+     * @param str - JSON text representing a single record.
+     * @param settings - Overrides passed to the instance's `fromJSON` method.
+     * @returns A new instance populated from the decoded value.
+     * @throws {SyntaxError} Invalid JSON text, regardless of `errorHandling`.
+     * @throws {AggregateError} Input errors in `ErrorHandling.ThrowAggregate` mode.
      * @example
      * ```typescript
      * const user = User.fromString('{"name":"John","age":30}');
@@ -87,27 +77,48 @@ export class Serializable {
         return new this().fromJSON(JSON.parse(str), settings);
     }
 
-    /** Update valid fields even if other fields fail. Aggregate errors are thrown after the update. */
+    /**
+     * Update this instance. Missing fields are preserved unless default population is enabled.
+     * Invalid or non-writable fields are reported using the selected error policy.
+     * @returns This same instance, not a clone.
+     * @throws {AggregateError} In aggregate mode, after applying valid updates without rollback.
+     */
     public fromJSON (json: object, settings?: Partial<SerializationSettings>): this {
         return new JsonDataDeserializer(Serializable).deserialize(this, json, settings);
     }
 
-    /** Parse a JSON string and populate this instance. Invalid JSON throws SyntaxError. */
+    /**
+     * Parse a JSON string and update this instance using `fromJSON`.
+     * @throws {SyntaxError} Invalid JSON text.
+     * @throws {AggregateError} Input errors in `ErrorHandling.ThrowAggregate` mode.
+     */
     public fromString (str: string, settings?: Partial<SerializationSettings>): this {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
         return this.fromJSON(JSON.parse(str), settings);
     }
 
-    /** Apply names and exclusions to this model and nested objects without their own JSON hooks. */
+    /**
+     * Apply names, converters and exclusions. Nested model overrides calling `super.toJSON()`
+     * share the active traversal. Unchanged values can retain their identity.
+     * @returns A plain record, not a JSON string or deep copy.
+     * @throws {TypeError} A cycle was found in `ReferenceLoopHandling.Error` mode.
+     */
     public toJSON (settings?: Partial<SerializationSettings>): Record<string, unknown> {
         return new JsonDataSerializer(Serializable, settings).serialize(this);
     }
 
+    /** Encode `toJSON()` as JSON text. Values without native JSON support need a converter, e.g. for bigint. */
     public toString (): string {
         return JSON.stringify(this.toJSON());
     }
 
-    /** Append fields to a new or existing form, optionally under a dotted prefix. */
+    /**
+     * Append fields to a new or existing multipart form without calling `toJSON` overrides.
+     * @param formPrefix - Optional prefix joined to the first field with a dot.
+     * @param formData - Existing form to append to, retaining prior entries.
+     * @param settings - Overrides including `arrayFormat` and `dateFormatHandling`.
+     * @returns The supplied form, or a new form if omitted.
+     */
     public toFormData (formPrefix?: string, formData?: FormData, settings?: Partial<SerializationSettings>): FormData {
         return new FormDataSerializer(formData, settings).serialize(this, formPrefix);
     }

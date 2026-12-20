@@ -5,15 +5,15 @@ import { type IDeserializationContext, type IDeserializationStrategy, NOT_MATCHE
 import type { AcceptedTypes } from "../models/AcceptedType.js";
 import { parseDate } from "../core/Dates.js";
 
-/**
- * Strategy for the Date accepted type.
- */
+/** Creates fresh dates from strings or existing dates, not numeric timestamps. */
 export class DateStrategy implements IDeserializationStrategy {
 
+    /** Matches the built-in `Date` constructor, not subclasses. */
     public isApplicable (acceptedType: AcceptedTypes): boolean {
         return acceptedType === Date;
     }
 
+    /** Uses the model's date format for text and records a mismatch for invalid dates. */
     public deserialize (acceptedType: AcceptedTypes, jsonValue: unknown, context: IDeserializationContext): unknown {
         if (
             acceptedType !== Date ||

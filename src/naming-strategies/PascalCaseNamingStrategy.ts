@@ -2,27 +2,15 @@
 
 import type { INamingStrategy } from "./INamingStrategy.js";
 
-/**
- * Naming strategy for converting property names to Pascal case.
- */
+/** Maps camelCase model fields to PascalCase keys by changing only the first character. */
 export class PascalCaseNamingStrategy implements INamingStrategy {
 
-    /**
-     * Converts a JSON property name to a Pascal case property name.
-     *
-     * @param {string} name - The JSON property name.
-     * @returns {string} - The Pascal case property name.
-     */
+    /** Lowercase the initial character of a key (`FirstName` becomes `firstName`). */
     public fromJsonName (name: string): string {
         return name.slice(0, 1).toLowerCase() + name.slice(1, name.length);
     }
 
-    /**
-     * Converts a Pascal case property name to a JSON property name.
-     *
-     * @param {string} name - The Pascal case property name.
-     * @returns {string} - The JSON property name.
-     */
+    /** Uppercase the initial character without changing separators (`first_name` becomes `First_name`). */
     public toJsonName (name: string): string {
         return name.slice(0, 1).toUpperCase() + name.slice(1, name.length);
     }
