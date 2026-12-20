@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.0.0] - 2026-12-20
+
+### 🚀 Features
+
+- Support legacy and standard decorators without reflect-metadata
+- [**breaking**] Add serialization options, converters and structured error handling
+
+### 🐛 Bug Fixes
+
+- Stabilize typed deserialization and nested JSON and FormData output
+- Restore classToFormData and cache deserialization strategies
+- Preserve converted values, subclass types and circular references
+
+### 🚜 Refactor
+
+- Replace Serializable inheritance layers with composable serializers
+- Remove property helpers from Serializable
+
+### 🧪 Testing
+
+- Expand serialization coverage and isolate known regressions
+
+### ⚙️ Miscellaneous Tasks
+
+- Verify types, coverage and packed library across Node.js versions
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
 ## [5.0.0] - 2026-12-19
 
 ### 🚀 Features
