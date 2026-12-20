@@ -10,10 +10,14 @@ import { tryDeserializeValue } from "../src/deserializers/JsonDataDeserializer.j
 
 class Holder extends Serializable {
 
-    @jsonProperty()
     public prop: unknown = "default";
 
     public errors: string[] = [];
+
+    public read (types: Parameters<typeof jsonProperty>, value: unknown): unknown {
+        jsonProperty(...types)(this, "prop");
+        return this.fromJSON({ prop: value }).prop;
+    }
 
     public onWrongType (prop: string, message: string): void {
         this.errors.push(`${prop} ${message}`);
@@ -24,16 +28,16 @@ class Holder extends Serializable {
 describe("Matching before fallback", () => {
     it("skips incompatible array and class alternatives before reporting errors", () => {
         const holder = new Holder();
-        assert.strictEqual(holder.deserializeProperty("prop", [[Number], Holder, String], "text"), "text");
-        assert.deepEqual(holder.deserializeProperty("prop", [Holder, [Number]], [1]), [1]);
-        assert.isNull(holder.deserializeProperty("prop", [Holder, null], null));
+        assert.strictEqual(holder.read([[Number], Holder, String], "text"), "text");
+        assert.deepEqual(holder.read([Holder, [Number]], [1]), [1]);
+        assert.isNull(holder.read([Holder, null], null));
         assert.isEmpty(holder.errors);
     });
 
     it("falls back for uncloneable data but propagates exceptions from getters", () => {
         const holder = new Holder();
         const record = { unsupported: Symbol("value") };
-        assert.strictEqual(holder.deserializeProperty("prop", [Object], record), "default");
+        assert.strictEqual(holder.read([Object], record), "default");
         assert.deepEqual(holder.errors, ["prop is invalid"]);
 
         const broken = Object.defineProperty({}, "value", {
@@ -43,7 +47,7 @@ describe("Matching before fallback", () => {
             }
         });
         assert.throws(() => {
-            holder.deserializeProperty("prop", [Object], broken);
+            holder.read([Object], broken);
         }, "getter failed");
         assert.lengthOf(holder.errors, 1);
     });
@@ -88,7 +92,8 @@ describe("Deserialization errors", () => {
 
         const log = context.mock.method(console, "error", () => void 0);
         const model = Object.assign(new Serializable(), { name: "original" });
-        assert.strictEqual(model.deserializeProperty("name", [String], 42), "original");
+        jsonProperty(String)(model, "name");
+        assert.strictEqual(model.fromJSON({ name: 42 }).name, "original");
         assert.strictEqual(fromJSON(Plain, { name: 42 }).name, "original");
         assert.deepEqual(log.mock.calls.map((call) => call.arguments), [
             ["Serializable.fromJSON: json.name is invalid:", 42],
@@ -99,33 +104,33 @@ describe("Deserialization errors", () => {
 
 describe("Deserialization strategies", () => {
     it("null and undefined are returned only for the same accepted types", () => {
-        assert.isNull(new Holder().deserializeProperty("prop", [null], null));
-        assert.isUndefined(new Holder().deserializeProperty("prop", [void 0], void 0));
-        assert.strictEqual(new Holder().deserializeProperty("prop", [null], void 0), "default");
-        assert.strictEqual(new Holder().deserializeProperty("prop", [void 0], null), "default");
+        assert.isNull(new Holder().read([null], null));
+        assert.isUndefined(new Holder().read([void 0], void 0));
+        assert.strictEqual(new Holder().read([null], void 0), "default");
+        assert.strictEqual(new Holder().read([void 0], null), "default");
     });
 
     it("primitives are converted and wrapper objects are converted too", () => {
-        assert.strictEqual(new Holder().deserializeProperty("prop", [Boolean], false), false);
-        assert.strictEqual(new Holder().deserializeProperty("prop", [Boolean], Object(true)), true);
-        assert.strictEqual(new Holder().deserializeProperty("prop", [Number], Object(7)), 7);
-        assert.strictEqual(new Holder().deserializeProperty("prop", [String], Object("wrapped")), "wrapped");
-        assert.strictEqual(new Holder().deserializeProperty("prop", [Number], "42"), "default");
+        assert.strictEqual(new Holder().read([Boolean], false), false);
+        assert.strictEqual(new Holder().read([Boolean], Object(true)), true);
+        assert.strictEqual(new Holder().read([Number], Object(7)), 7);
+        assert.strictEqual(new Holder().read([String], Object("wrapped")), "wrapped");
+        assert.strictEqual(new Holder().read([Number], "42"), "default");
     });
 
     it("Object accepts plain records; null and arrays need an explicit alternative", () => {
         const holder = new Holder();
-        assert.strictEqual(holder.deserializeProperty("prop", [Object], null), "default");
-        assert.strictEqual(holder.deserializeProperty("prop", [Object], [1]), "default");
-        assert.strictEqual(holder.deserializeProperty("prop", [Object], (): number => 1), "default");
-        assert.isNull(holder.deserializeProperty("prop", [Object, null], null));
-        assert.deepEqual(holder.deserializeProperty("prop", [Object, [Number]], [1]), [1]);
+        assert.strictEqual(holder.read([Object], null), "default");
+        assert.strictEqual(holder.read([Object], [1]), "default");
+        assert.strictEqual(holder.read([Object], (): number => 1), "default");
+        assert.isNull(holder.read([Object, null], null));
+        assert.deepEqual(holder.read([Object, [Number]], [1]), [1]);
         assert.lengthOf(holder.errors, 3);
     });
 
     it("invalid dates are reported once and leave the field unchanged", () => {
         const holder = new Holder();
-        const value = holder.deserializeProperty("prop", [Date], "not a date");
+        const value = holder.read([Date], "not a date");
 
         assert.strictEqual(value, "default");
         assert.deepEqual(holder.errors, ["prop is an invalid date"]);
@@ -135,24 +140,25 @@ describe("Deserialization strategies", () => {
         const holder = new Holder();
         const mixed = ["a", 1, "b"];
 
-        assert.deepEqual(holder.deserializeProperty("prop", [[String, Number]], mixed), mixed);
-        assert.strictEqual(holder.deserializeProperty("prop", [[String], [Number]], mixed), "default");
+        const accepted = holder.read([[String, Number]], mixed);
+        assert.deepEqual(accepted, mixed);
+        assert.strictEqual(holder.read([[String], [Number]], mixed), accepted);
         assert.deepEqual(holder.errors, ["prop is invalid"]);
     });
 
     it("an empty array declaration is rejected once rather than once per element", () => {
         const holder = new Holder();
-        const value = holder.deserializeProperty("prop", [[]], ["a", 1, "b"]);
+        const value = holder.read([[]], ["a", 1, "b"]);
 
         assert.strictEqual(value, "default");
         assert.deepEqual(holder.errors, ["prop invalid type"]);
     });
 
     it("the first accepted type that matches the value wins", () => {
-        assert.strictEqual(new Holder().deserializeProperty("prop", [Number, String], "42"), "42");
-        assert.strictEqual(new Holder().deserializeProperty("prop", [String, Number], Object(7)), 7);
-        assert.strictEqual(new Holder().deserializeProperty("prop", [String, Number], 7), 7);
-        assert.strictEqual(new Holder().deserializeProperty("prop", [String, Number], true), "default");
+        assert.strictEqual(new Holder().read([Number, String], "42"), "42");
+        assert.strictEqual(new Holder().read([String, Number], Object(7)), 7);
+        assert.strictEqual(new Holder().read([String, Number], 7), 7);
+        assert.strictEqual(new Holder().read([String, Number], true), "default");
     });
 
     it("instances of Serializable subclasses are copied into new instances", () => {
@@ -165,7 +171,7 @@ describe("Deserialization strategies", () => {
 
         const friend = new Friend();
         friend.id = 5;
-        const value = new Holder().deserializeProperty("prop", [Friend], friend) as Friend;
+        const value = new Holder().read([Friend], friend) as Friend;
 
         assert.instanceOf(value, Friend);
         assert.notStrictEqual(value, friend);
@@ -180,7 +186,7 @@ describe("Deserialization strategies", () => {
 
         }
 
-        const value = new Holder().deserializeProperty("prop", [Address], { city: "New York" }) as Address;
+        const value = new Holder().read([Address], { city: "New York" }) as Address;
 
         assert.instanceOf(value, Address);
         assert.strictEqual(value.city, "New York");
@@ -189,9 +195,9 @@ describe("Deserialization strategies", () => {
     it("built-in classes are not created from objects, their instances are returned as is", () => {
         const holder = new Holder();
         const file = new File(["a"], "a.txt");
-        assert.strictEqual(holder.deserializeProperty("prop", [File], file), file);
-        assert.strictEqual(holder.deserializeProperty("prop", [File], {}), "default");
-        assert.strictEqual(holder.deserializeProperty("prop", [String], {}), "default");
+        assert.strictEqual(holder.read([File], file), file);
+        assert.strictEqual(holder.read([File], {}), file);
+        assert.strictEqual(holder.read([String], {}), file);
         assert.deepEqual(holder.errors, ["prop is invalid", "prop is invalid"]);
     });
 });
@@ -210,8 +216,8 @@ describe("Instance-only constructors", () => {
 
         const token = new Token(7);
         const holder = new Holder();
-        assert.strictEqual(holder.deserializeProperty("prop", [Token], token), token);
-        assert.strictEqual(holder.deserializeProperty("prop", [Token], { id: 8 }), "default");
+        assert.strictEqual(holder.read([Token], token), token);
+        assert.strictEqual(holder.read([Token], { id: 8 }), token);
         assert.deepEqual(holder.errors, ["prop is invalid"]);
     });
 });

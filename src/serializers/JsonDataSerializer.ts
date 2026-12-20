@@ -1,13 +1,6 @@
-import { type PropertyNameResolver, serializableEntries } from "./SerializableEntries.js";
-import { resolvePropertyName } from "../core/SettingsResolver.js";
+import { serializableEntries } from "./SerializableEntries.js";
 
 export class JsonDataSerializer {
-
-    private readonly nameOf: PropertyNameResolver;
-
-    public constructor (nameOf: PropertyNameResolver = resolvePropertyName) {
-        this.nameOf = nameOf;
-    }
 
     /** Always return a plain root, but keep untouched nested values by reference. */
     public serialize (target: object): Record<string, unknown> {
@@ -19,7 +12,7 @@ export class JsonDataSerializer {
     private writeProperties (target: object, result: Record<string, unknown>, seen: WeakMap<object, object>): boolean {
         seen.set(target, result);
         let changed = false;
-        for (const [name, value, originalName] of serializableEntries(target, this.nameOf)) {
+        for (const [name, value, originalName] of serializableEntries(target)) {
             const serialized = this.serializeValue(value, seen);
             changed ||= name !== originalName || !Object.is(value, serialized);
             Object.defineProperty(result, name, { value: serialized, enumerable: true, writable: true, configurable: true });

@@ -132,13 +132,13 @@ describe("Metadata after warm-up", () => {
         class Child extends Base {}
 
         const first = new Child();
-        assert.strictEqual(first.getJsonPropertyName("firstName"), "first_name");
+        assert.hasAllKeys(first.toJSON(), ["first_name", "custom-name"]);
         jsonName("inherited")(Base.prototype, "firstName");
-        assert.strictEqual(first.getJsonPropertyName("firstName"), "inherited");
+        assert.hasAllKeys(first.toJSON(), ["inherited", "custom-name"]);
         jsonName("local")(first, "firstName");
-        assert.strictEqual(first.getJsonPropertyName("firstName"), "local");
-        assert.strictEqual(new Child().getJsonPropertyName("firstName"), "inherited");
-        assert.strictEqual(new Person().getJsonPropertyName("firstName"), "first_name");
+        assert.hasAllKeys(first.toJSON(), ["local", "custom-name"]);
+        assert.hasAllKeys(new Child().toJSON(), ["inherited", "custom-name"]);
+        assert.hasAllKeys(new Person().toJSON(), ["first_name", "custom-name"]);
     });
 });
 
@@ -161,14 +161,14 @@ describe("Inherited decorators and naming precedence", () => {
     ] as const) {
         it(`${strategy.constructor.name} maps both ways and never replaces an explicit name`, () => {
             const settings = { namingStrategy: strategy };
-            const data = Object.fromEntries([[key, "Ada"], ["custom-name", "Lovelace"]]);
+            const data = Object.fromEntries([["firstName", "fallback"], [key, "Ada"], ["custom-name", "Lovelace"]]);
             const employee = Employee.fromJSON(data, settings);
 
             assert.strictEqual(strategy.toJsonName(name), key);
             assert.strictEqual(strategy.fromJsonName(key), name);
-            assert.strictEqual(employee.getJsonPropertyName("firstName", settings), key);
             assert.strictEqual(employee.firstName, "Ada");
             assert.strictEqual(employee.lastName, "Lovelace");
+            assert.hasAllKeys(employee.toJSON(), ["first_name", "custom-name"]);
         });
     }
 });

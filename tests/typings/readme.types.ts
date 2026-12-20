@@ -55,6 +55,25 @@ it("README: StrictUser can override onWrongType", () => {
     `);
 });
 
+it("keeps field conversion and name resolution off the Serializable prototype", () => {
+    assertCompiles(`
+        import { Serializable, jsonProperty } from "ts-serializable";
+
+        class Payload extends Serializable {
+            @jsonProperty(String) deserializeProperty = "";
+            @jsonProperty(Boolean) getJsonPropertyName = false;
+        }
+
+        if ("deserializeProperty" in Serializable.prototype || "getJsonPropertyName" in Serializable.prototype) {
+            throw new Error("Unexpected property helpers on Serializable");
+        }
+        const model = Payload.fromJSON({ deserializeProperty: "data", getJsonPropertyName: true });
+        if (model.toJSON().deserializeProperty !== "data" || model.toFormData().get("getJsonPropertyName") !== "true") {
+            throw new Error("Model fields must not be called as library methods");
+        }
+    `, true);
+});
+
 it("standalone functions preserve the types of plain models and Serializable subclasses", () => {
     assertCompiles(`
         import { Serializable, fromJSON, jsonProperty, toJSON } from "ts-serializable";

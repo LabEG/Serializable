@@ -1,4 +1,4 @@
-import { type PropertyNameResolver, serializableEntries } from "./SerializableEntries.js";
+import { serializableEntries } from "./SerializableEntries.js";
 
 const isFile = (value: unknown): value is File => typeof File !== "undefined" && value instanceof File;
 
@@ -6,15 +6,12 @@ export class FormDataSerializer {
 
     private readonly form: FormData;
 
-    private readonly nameOf: PropertyNameResolver;
-
-    public constructor (nameOf: PropertyNameResolver, form: FormData = new FormData()) {
-        this.nameOf = nameOf;
+    public constructor (form: FormData = new FormData()) {
         this.form = form;
     }
 
     public serialize (target: object, prefix = ""): FormData {
-        for (const [key, value] of serializableEntries(target, this.nameOf)) {
+        for (const [key, value] of serializableEntries(target)) {
             this.appendValue(prefix === "" ? key : `${prefix}.${key}`, value);
         }
         return this.form;

@@ -1,11 +1,12 @@
 /* eslint-disable max-classes-per-file */
-import { Serializable, SnakeCaseNamingStrategy, fromJSON, jsonProperty, toJSON } from "../src/index.js";
+import { Serializable, SnakeCaseNamingStrategy, fromJSON, jsonName, jsonProperty, toJSON } from "../src/index.js";
 import { describe, it } from "node:test";
 import { assert } from "chai";
 import { getDeserializationStrategies } from "../src/deserialization-strategies/DeserializationStrategies.js";
 
 class Label extends Serializable {
 
+    @jsonName("label")
     @jsonProperty(String)
     public text: string = "";
 
@@ -14,17 +15,9 @@ class Label extends Serializable {
 
     public override fromJSON (...args: Parameters<Serializable["fromJSON"]>): this {
         super.fromJSON(...args);
-        this.text = this.text.toUpperCase();
+        this.text = this.text.trim().toUpperCase();
+        this.otherNames = this.otherNames.map((name) => name.trim());
         return this;
-    }
-
-    public override getJsonPropertyName (...args: Parameters<Serializable["getJsonPropertyName"]>): string {
-        return args[0] === "text" ? "label" : super.getJsonPropertyName(...args);
-    }
-
-    public override deserializeProperty (...args: Parameters<Serializable["deserializeProperty"]>): unknown {
-        const value = super.deserializeProperty(...args);
-        return typeof value === "string" ? value.trim() : value;
     }
 
     public override toJSON (): Record<string, unknown> {
@@ -62,7 +55,7 @@ describe("Serializable overrides", () => {
         assert.deepEqual(label.otherNames, ["one", "two"]);
     });
 
-    it("calls a nested model's naming hook in FormData and appends to the provided form", () => {
+    it("uses a nested model's jsonName in FormData and appends to the provided form", () => {
         class Palette extends Serializable {
 
             public labels = [Label.fromString(JSON.stringify({ label: " red " }))];
@@ -95,7 +88,7 @@ describe("Serializable overrides", () => {
     });
 });
 
-describe("Element overrides", () => {
+describe("Array errors in fromJSON overrides", () => {
     it("reports an invalid array once at the field boundary, including through super", () => {
         const label = Label.fromJSON({ otherNames: ["red"] });
         const { otherNames } = label;

@@ -1,9 +1,8 @@
 import { JsonDataDeserializer, logWrongType } from "../deserializers/JsonDataDeserializer.js";
-import { defaults, resolvePropertyName } from "../core/SettingsResolver.js";
-import type { AcceptedTypes } from "../models/AcceptedType.js";
 import { FormDataSerializer } from "../serializers/FormDataSerializer.js";
 import { JsonDataSerializer } from "../serializers/JsonDataSerializer.js";
 import type { SerializationSettings } from "../models/SerializationSettings.js";
+import { defaults } from "../core/SettingsResolver.js";
 
 /**
  * Base class that provides serialization and deserialization functionality for converting
@@ -87,10 +86,6 @@ export class Serializable {
         return new this().fromJSON(JSON.parse(str), settings);
     }
 
-    private static readonly nameOf = (target: object, property: string): string => (target instanceof Serializable ?
-        target.getJsonPropertyName(property) :
-        resolvePropertyName(target, property));
-
     /** Populate decorated fields, leaving absent fields untouched. */
     public fromJSON (json: object, settings?: Partial<SerializationSettings>): this {
         return new JsonDataDeserializer(Serializable).deserialize(this, json, settings);
@@ -102,30 +97,14 @@ export class Serializable {
         return this.fromJSON(JSON.parse(str), settings);
     }
 
-    /** Convert a single value, reporting a mismatch and keeping the current property if no type matches. */
-    // eslint-disable-next-line @typescript-eslint/max-params
-    public deserializeProperty (
-        prop: string,
-        acceptedTypes: AcceptedTypes[],
-        jsonValue: unknown,
-        settings?: Partial<SerializationSettings>
-    ): unknown {
-        return new JsonDataDeserializer(Serializable).deserializeProperty(this, prop, acceptedTypes, jsonValue, settings);
-    }
-
     /** Use `public override onWrongType(...)` to collect errors or throw instead of logging the invalid value. */
     public onWrongType (prop: string, message: string, jsonValue: unknown): void {
         logWrongType(this, prop, message, jsonValue);
     }
 
-    /** Resolve explicit names and naming strategies for both input and output. */
-    public getJsonPropertyName (property: string, settings?: Partial<SerializationSettings>): string {
-        return resolvePropertyName(this, property, settings);
-    }
-
     /** Apply names and exclusions to this model and nested objects without their own JSON hooks. */
     public toJSON (): Record<string, unknown> {
-        return new JsonDataSerializer(Serializable.nameOf).serialize(this);
+        return new JsonDataSerializer().serialize(this);
     }
 
     public toString (): string {
@@ -134,7 +113,7 @@ export class Serializable {
 
     /** Append fields to a new or existing form, optionally under a dotted prefix. */
     public toFormData (formPrefix?: string, formData?: FormData): FormData {
-        return new FormDataSerializer(Serializable.nameOf, formData).serialize(this, formPrefix);
+        return new FormDataSerializer(formData).serialize(this, formPrefix);
     }
 
 }

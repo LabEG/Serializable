@@ -48,9 +48,10 @@ describe("Invalid dates", () => {
     it("retries the original array as strings if a later item is not a date", () => {
         const readings = new Readings();
         const input = ["2026-01-02T03:04:05.000Z", "not a date"];
-        const result = readings.deserializeProperty("values", [[Date], [String]], input);
+        jsonProperty([Date], [String])(readings, "values");
+        readings.fromJSON({ values: input });
 
-        assert.deepEqual(result, ["2026-01-02T03:04:05.000Z", "not a date"]);
+        assert.deepEqual(readings.values, ["2026-01-02T03:04:05.000Z", "not a date"]);
         assert.isEmpty(readings.errors);
     });
 
