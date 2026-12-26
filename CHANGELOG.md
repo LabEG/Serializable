@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.0.1] - 2026-12-26
+
+### ⚙️ Miscellaneous Tasks
+
+- Unify package validation before releases and in pull requests
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
 ## [6.0.0] - 2026-12-20
 
 ### 🚀 Features
