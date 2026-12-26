@@ -36,23 +36,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint without modifying files
-        run: npm run lint
-
-      - name: Type-check sources and tests
-        run: npm run typecheck
-
-      - name: Build JavaScript and declarations
-        run: npm run build
-
-      - name: Run unit tests
-        run: npm test
-
-      - name: Inspect package contents
-        run: npm pack --dry-run
-
-      - name: Compile README examples and run Quick Start against the installed tarball
-        run: npm run test:package
+      - name: Lint, typecheck, build, test and verify the installed package
+        run: npm run check
 
       - name: Report source coverage
         if: matrix.node == 'latest'
@@ -62,5 +47,5 @@ jobs:
         run: git diff --exit-code HEAD
 
       - name: Check for security vulnerabilities
-        run: npm audit --production
+        run: npm audit --omit=dev
         continue-on-error: true

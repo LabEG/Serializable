@@ -41,8 +41,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run tests
-        run: npm run test
+      - name: Validate before creating a release
+        run: npm run check
 
       - name: Create release
         run: npm run release

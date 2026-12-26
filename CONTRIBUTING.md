@@ -131,13 +131,8 @@ chore: upgrade dependencies
 Before submitting your PR:
 
 ```bash
-# Run the same checks as CI after npm ci
-npm run lint
-npm run typecheck
-npm run build
-npm test
-npm pack --dry-run
-npm run test:package
+# Run the local CI checks after npm ci
+npm run check
 
 # Print coverage for src and write coverage/lcov.info
 npm run coverage
@@ -146,6 +141,7 @@ npm run coverage
 npm audit
 ```
 
+`npm run check` runs lint, typecheck, build, unit tests, `npm pack --dry-run` and `npm run test:package` in order.
 `npm run lint` never edits files. Use `npm run lint:fix` for automatic fixes.
 
 `npm run test:package` installs the tarball alone in a temporary project. It checks README examples, legacy decorators with and without emitted metadata, standard decorators and mixed modules loaded in either order. The legacy interoperability test supplies its own metadata hooks. Use `npm run test:types` to build first. `npm run test:regressions` also runs the serialization regression suite.
