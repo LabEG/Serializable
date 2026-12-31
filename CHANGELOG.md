@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.0.2] - 2026-12-31
+
+### 🐛 Bug Fixes
+
+- *(ci)* Locate the packed archive on npm 10 and gate merges on all tests
+
+### ⚙️ Miscellaneous Tasks
+
+- *(deps-dev)* Bump minimatch from 11.0.10 to 11.0.31
+- *(deps)* Bump github/codeql-action from 4.39.6 to 4.39.7
+- *(deps)* Bump lewagon/wait-on-check-action from 1.9.0 to 1.9.1
+- *(deps)* Merge minimatch and CI action updates (#94, #92, #67)
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
 ## [6.0.1] - 2026-12-26
 
 ### ⚙️ Miscellaneous Tasks
