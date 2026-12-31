@@ -8,6 +8,9 @@ updates:
       day: "tuesday"
       time: "09:00"
     open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       all-minor-patch:
         patterns:

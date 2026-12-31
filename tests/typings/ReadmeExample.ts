@@ -1,5 +1,5 @@
 import { after, before } from "node:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { assert } from "chai";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
@@ -24,9 +24,12 @@ before(() => {
     if (npm === void 0) {
         throw new Error("Run the consumer tests with npm run test:package");
     }
-    const archive = execFileSync(process.execPath, [npm, "pack", "--silent", "--ignore-scripts", "--pack-destination", consumer], {
-        encoding: "utf8"
-    }).trim();
+    // With Husky disabled, npm 10 can prepend prepare output to the filename without a newline.
+    const env = { ...process.env };
+    env.HUSKY = "0";
+    execFileSync(process.execPath, [npm, "pack", "--silent", "--ignore-scripts", "--pack-destination", consumer], { env });
+    const archives = readdirSync(consumer).filter((name) => name.endsWith(".tgz"));
+    assert.lengthOf(archives, 1, "npm pack must produce exactly one tarball");
     // Install the tarball alone so the test cannot rely on undeclared peer dependencies.
     writeFileSync(join(consumer, "package.json"), "{}");
     execFileSync(process.execPath, [
@@ -36,7 +39,7 @@ before(() => {
         "--ignore-scripts",
         "--no-audit",
         "--no-fund",
-        join(consumer, archive)
+        join(consumer, archives[0])
     ], { cwd: consumer });
 });
 
